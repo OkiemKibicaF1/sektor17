@@ -12,34 +12,133 @@
  const [app,A,F]=await Promise.all(['app','auth','firestore'].map(k=>import(sdk+k+'.js')))
  const project=app.initializeApp(cfg),auth=A.getAuth(project),db=F.getFirestore(project)
  const track=['gran','wir','turnia'][raceID],noCloud='Brak synchronizacji. Nadal możesz trenować lokalnie.'
- let current=null,record=Infinity,ready=false,writing=false
+ let current=null,record=Infinity,ready=false,writing=false,driverNick='',waiting=Infinity,sessionId=0
  const epoch='rs6',archive=['rs5','rs4'],hist=document.getElementById('cloudTimes')
  const path=(uid,physics=epoch)=>F.doc(db,'trening',uid,physics,track)
- function show(){msg('Konto RS6 • '+place+' • '+(record===Infinity?'bez rekordu':clock(record/1000+.0000001)))}
+ const profile=uid=>F.doc(db,'zawodnicy',uid)
+ const claim=nick=>F.doc(db,'pseudonimy',nick)
+ const target=nick=>F.doc(db,'klasyfikacja',epoch,'tory',track,'wyniki',nick)
+ const fmt=ms=>clock(ms/1000+.0000001)
  auth.languageCode='pl'
  const el=id=>document.getElementById(id),panel=el('mailPanel'),mail=el('mailAddress'),pass=el('mailPassword'),send=el('verifyMail'),check=el('checkMail')
+ const nickForm=el('nickForm'),nickInput=el('nickInput'),nickName=el('nickName'),nickSave=el('nickSave')
+ const dialog=el('rankDialog'),rankRows=el('rankRows'),rankStatus=el('rankStatus'),rankOwn=el('rankOwn')
  const pending=u=>u?.providerData?.some(p=>p.providerId==='password')&&!u.emailVerified
+ function show(){msg((driverNick?'Konto zawodnika':'Konto prywatne')+' • '+place+' • '+(record===Infinity?'bez rekordu':fmt(record)))}
+ function renderName(){
+  nickName.hidden=!driverNick;nickName.textContent=driverNick
+  nickForm.hidden=!current||pending(current)||!!driverNick
+  rankOwn.textContent=current&&driverNick?'Twój rekord • '+driverNick+' • '+(record===Infinity?'—':fmt(record)):'Zaloguj się i wybierz pseudonim, aby dołączyć.'
+ }
+ let rankRequest=0
+ async function refreshRanking(){
+  const req=++rankRequest
+  el('rankRefresh').disabled=true;rankStatus.textContent='Wczytywanie…'
+  try{
+   const q=F.query(F.collection(db,'klasyfikacja',epoch,'tory',track,'wyniki'),F.orderBy('ms','asc'),F.limit(50))
+   const result=await F.getDocs(q)
+   if(req!==rankRequest)return
+   rankRows.replaceChildren()
+   let pos=0,displayPos=0,prior=null
+   result.forEach(snap=>{
+    const d=snap.data();pos++
+    if(d.ms!==prior)displayPos=pos
+    prior=d.ms
+    const row=document.createElement('tr')
+    if(d.nick===driverNick)row.className='mine'
+    for(const value of [displayPos,d.nick,fmt(d.ms)]){
+     const td=document.createElement('td');td.textContent=String(value);row.appendChild(td)
+    }
+    rankRows.appendChild(row)
+   })
+   rankStatus.textContent=pos?'Wyniki wczytane • '+pos+' zawodników':'Jeszcze brak czasów. Zostań pierwszym zawodnikiem!'
+   renderName()
+  }catch{if(req===rankRequest)rankStatus.textContent='Ranking niedostępny. Spróbuj odświeżyć.'}
+  finally{if(req===rankRequest)el('rankRefresh').disabled=false}
+ }
+ el('rankTitle').textContent=place+' • TOP 50'
+ el('rankLaunch').hidden=false
+ el('rankLaunch').onclick=()=>{renderName();dialog.showModal();refreshRanking()}
+ el('rankClose').onclick=()=>dialog.close()
+ el('rankRefresh').onclick=refreshRanking
+
+ // Public record mirrors the authenticated private record only after the driver chooses a nickname.
+ async function saveRecord(user,nick,ms){
+  return F.runTransaction(db,async tx=>{
+   const ref=path(user.uid),priv=await tx.get(ref)
+   const pubRef=nick?target(nick):null,pub=pubRef?await tx.get(pubRef):null
+   const old=priv.exists()?priv.data().ms:Infinity
+   // Preserve private and historical data on changes to the site, and don't import local guest records.
+   const best=Math.min(old,ms)
+   if(best===Infinity)return best
+   if(best<old)tx.set(ref,{ms:best})
+   if(pubRef&&(!pub.exists()||best<pub.data().ms))tx.set(pubRef,{nick,ms:best})
+   return best
+  })
+ }
  async function session(user){
-  hist.textContent="";current=user;ready=false;record=Infinity;btn.hidden=false;del.hidden=true
+  const id=++sessionId
+  hist.textContent='';current=user;ready=false;record=Infinity;driverNick='';waiting=Infinity
+  btn.hidden=false;del.hidden=true;nickForm.hidden=true;nickName.hidden=true
   panel.hidden=!!user;send.hidden=check.hidden=!pending(user)
   if(user){panel.open=false;pass.value='';mail.value=''}
   btn.textContent=user?'Wyloguj':'Zaloguj przez Google'
-  if(!user){msg('Gość • zaloguj się, aby zapisywać rekord toru na koncie.');return}
-  if(pending(user)){msg('Potwierdź adres e-mail, aby zapisywać rekordy.');return}
-  msg('Odczyt rekordu…')
+  if(!user){msg('Gość • zaloguj się, aby zapisywać rekord toru na koncie.');renderName();return}
+  if(pending(user)){msg('Potwierdź adres e-mail, aby zapisywać rekordy.');renderName();return}
+  msg('Odczyt konta…')
   try{
-   const snap=await F.getDoc(path(user.uid))
-   if(user!==current)return
+   const [snap,prof]=await Promise.all([F.getDoc(path(user.uid)),F.getDoc(profile(user.uid))])
+   if(id!==sessionId)return
    if(snap.exists())record=snap.data().ms
-   ready=true;del.hidden=!snap.exists();show()
-   try{
-    const times=await Promise.all(archive.map(async k=>{
-     const prior=await F.getDoc(path(user.uid,k))
-     return prior.exists()?k.toUpperCase()+'  '+clock(prior.data().ms/1000+.0000001):''
-    }))
-    if(user===current)hist.textContent=times.some(Boolean)?'Konto • '+times.filter(Boolean).join('   •   '):''
-   }catch{if(user===current)hist.textContent='Archiwum konta niedostępne.'}
-  }catch{if(user===current)msg(noCloud)}
+   if(prof.exists())driverNick=prof.data().nick
+   ready=true;del.hidden=!snap.exists();show();renderName()
+   const times=await Promise.all(archive.map(async k=>{
+    const prior=await F.getDoc(path(user.uid,k))
+    return prior.exists()?k.toUpperCase()+'  '+fmt(prior.data().ms):''
+   }))
+   if(id===sessionId)hist.textContent=times.some(Boolean)?'Konto • '+times.filter(Boolean).join('   •   '):''
+   // Only existing cloud times, and only for a driver who has opted in.
+   if(id===sessionId&&driverNick&&record!==Infinity)queue(record)
+  }catch{if(id===sessionId)msg(noCloud)}
+ }
+ nickForm.onsubmit=async e=>{
+  e.preventDefault()
+  const user=current,id=sessionId,nick=nickInput.value.trim().toUpperCase()
+  if(!ready||!user||pending(user)||driverNick||!(/^[A-Z0-9_]{3,20}$/.test(nick)))return
+  nickSave.disabled=true
+  try{
+   const chosen=await F.runTransaction(db,async tx=>{
+    const ref=profile(user.uid),old=await tx.get(ref)
+    if(old.exists())return old.data().nick
+    const key=claim(nick),taken=await tx.get(key)
+    if(taken.exists())throw Error('taken')
+    tx.set(key,{uid:user.uid});tx.set(ref,{nick});return nick
+   })
+   if(id!==sessionId)return
+   driverNick=chosen;nickInput.value='';renderName();show()
+   if(record!==Infinity)queue(record)
+  }catch(e){if(id===sessionId)msg(e.message==='taken'?'Ten pseudonim jest zajęty. Wybierz inny.':'Nie udało się utworzyć pseudonimu. Sprawdź połączenie.')}
+  finally{nickSave.disabled=false}
+ }
+ async function queue(ms){
+  if(!ready||!current)return
+  waiting=Math.min(waiting,ms)
+  if(writing)return
+  writing=true
+  try{
+   while(ready&&current&&waiting<Infinity){
+    const user=current,id=sessionId,who=driverNick,next=waiting
+    waiting=Infinity
+    try{
+     const best=await saveRecord(user,who,next)
+     if(id===sessionId){
+      record=best;show();renderName();del.hidden=record===Infinity
+      if(dialog.open)refreshRanking()
+      if(who!==driverNick&&record!==Infinity)waiting=Math.min(waiting,record)
+     }
+    }catch{if(id===sessionId)msg(noCloud)}
+   }
+  }finally{writing=false}
  }
  A.onAuthStateChanged(auth,session)
  async function action(button,task){
@@ -80,25 +179,22 @@
   finally{btn.disabled=false}
  }
  del.onclick=async()=>{
-  if(!ready||!current||writing||!confirm('Usunąć rekord tego toru z konta? Lokalny rekord pozostanie w przeglądarce.'))return
-  const user=current;ready=false
-  try{await F.deleteDoc(path(user.uid));if(user!==current)return;record=Infinity;del.hidden=true;show()}
-  catch{msg('Nie udało się usunąć wyniku.')}
-  finally{if(user===current)ready=true}
- }
- window.addEventListener('s17lap',async e=>{
-  const ms=e.detail,user=current
-  if(!ready||!user||writing||ms>=record||!Number.isInteger(ms)||ms<15000||ms>3600000)return
-  const ref=path(user.uid);writing=true
+  if(!ready||!current||writing||!confirm('Usunąć rekord tego toru z konta i klasyfikacji? Lokalny czas pozostanie w przeglądarce.'))return
+  const user=current,id=sessionId,who=driverNick;ready=false
   try{
-   const best=await F.runTransaction(db,async tx=>{
-    const snap=await tx.get(ref)
-    if(snap.exists()&&snap.data().ms<=ms)return snap.data().ms
-    tx.set(ref,{ms});return ms
-   })
-   if(user===current){record=best;show();del.hidden=false}
-  }catch{if(user===current)msg(noCloud)}
-  finally{writing=false}
+   const batch=F.writeBatch(db);batch.delete(path(user.uid))
+   if(who)batch.delete(target(who))
+   await batch.commit()
+   if(id!==sessionId)return
+   record=Infinity;del.hidden=true;show();renderName()
+   if(dialog.open)refreshRanking()
+  }catch{if(id===sessionId)msg('Nie udało się usunąć wyniku.')}
+  finally{if(id===sessionId)ready=true}
+ }
+ window.addEventListener('s17lap',e=>{
+  const ms=e.detail
+  if(!ready||!current||ms>=record||!Number.isInteger(ms)||ms<15000||ms>3600000)return
+  queue(ms)
  })
  }catch{msg('Trening lokalny • synchronizacja niedostępna.')}
 })()

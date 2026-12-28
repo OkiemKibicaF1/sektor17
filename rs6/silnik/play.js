@@ -176,7 +176,7 @@ $('movie').onclick=()=>{view=2;display=true;muted=false;$('demo').click();startV
 $('vol').oninput=()=>{muted=false}
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('err').textContent='Pełny ekran możesz też włączyć klawiszem F11.'}}
 onkeydown=e=>{
- if(e.target.closest?.('#account'))return
+ if(e.target.closest?.('#account')||document.getElementById('rankDialog')?.open)return
  let k=e.code
  if($('drawer').open)return
  if(e.altKey||e.metaKey)return

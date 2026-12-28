@@ -27,13 +27,51 @@ main{width:min(410px,95%)}#switcher{display:flex;gap:7px;margin:2.4vh 0 1.5vh}#s
 <canvas id="view"></canvas><canvas id="hud"></canvas>
 <div id="rec" hidden style="position:fixed;top:21%;right:3%;background:#a51c36;color:white;font:bold 12px Arial;padding:7px 12px;border-radius:4px">● REC　N • ZAPISZ</div><div id="panel"><main><div id="brand">SEKTOR <em>17</em>　 <small>V8　 /　 RS6　•　BETA</small></div>
 <div id="switcher"></div><h1 id="title"></h1><small id="meta"></small>
-<div id="account" hidden><div id="cloudStatus" role="status">Łączenie…</div>
+<style>
+#rankLaunch{margin:8px 0 0;width:100%;border:1px solid #41756f;background:#0c3636;color:#aeffeb;border-radius:7px;padding:12px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:800;cursor:pointer}
+#rankLaunch span{color:#65f5d3;font-size:11px;letter-spacing:1px}
+#nickForm{border:1px solid #41756f;background:#061b24;padding:10px;border-radius:7px;margin:6px 0}
+#nickForm input{display:block;width:100%;padding:10px;background:#102732;color:white;border:1px solid #52998c;border-radius:5px;font:700 15px Arial;text-transform:uppercase}
+#nickForm p{font-size:11px;color:#b3c9cf;line-height:1.5;margin:6px 0}
+#nickName{font-weight:bold;font-size:17px;color:#88ffe1;padding:4px 0;overflow-wrap:anywhere}
+#rankDialog{box-sizing:border-box;width:min(680px,94vw);max-height:87vh;max-height:87dvh;overflow:auto;background:#091921;color:white;border:1px solid #3c686c;border-radius:14px;padding:clamp(12px,3vw,26px);box-shadow:0 12px 60px #000b;font:14px/1.5 system-ui}
+#rankDialog::backdrop{background:#010a12c9}
+#rankDialog .rankHead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#rankDialog h2{margin:0;color:white;font:italic 900 clamp(22px,5vw,36px)/1 Arial;letter-spacing:-.7px}
+#rankDialog .rankLabel{font-size:11px;color:#72f9d6;letter-spacing:2px;font-weight:bold;margin:0 0 6px}
+#rankDialog button{border:1px solid #42626c;background:#13343b;color:white;padding:10px;font-weight:bold;border-radius:6px;cursor:pointer;font-size:12px}
+#rankDialog table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:12px 0}
+#rankDialog th,#rankDialog td{text-align:left;padding:9px 5px;border-bottom:1px solid #284149}
+#rankDialog th{color:#9aafb8;font-size:11px;text-transform:uppercase;letter-spacing:.8px}
+#rankDialog td:last-child,#rankDialog th:last-child{text-align:right}
+#rankDialog td:first-child{width:44px;color:#82aea9}
+#rankDialog td:nth-child(2){overflow-wrap:anywhere}
+#rankDialog tr.mine{background:#164542;color:#8effdf}
+#rankStatus,#rankOwn{color:#bbd2dc;font-size:12px;margin:8px 0}
+#rankDialog .rankNote{color:#8eabb7;font-size:11px;line-height:1.4;margin-top:12px}
+</style><div id="account" hidden><div id="cloudStatus" role="status">Łączenie…</div>
+<div id="nickName" hidden></div>
+<form id="nickForm" hidden>
+<label for="nickInput" style="font-weight:bold">Twój pseudonim</label>
+<input id="nickInput" maxlength="20" minlength="3" required pattern="[A-Za-z0-9_]{3,20}" placeholder="Np. VANROOK16" autocomplete="off" spellcheck="false">
+<p>3–20 znaków: litery A–Z, cyfry i _. Pseudonim jest stały. Wybranie go włącza publikowanie Twoich najlepszych czasów na wszystkich torach RS6. Twój adres e-mail pozostaje prywatny.</p>
+<button type="submit" id="nickSave">Dołącz do klasyfikacji</button>
+</form>
 <details id="mailPanel" hidden><summary>E-mail i hasło</summary>
 <form id="mailLogin"><input id="mailAddress" type="email" placeholder="Adres e-mail" aria-label="Adres e-mail" required autocomplete="email"><input id="mailPassword" type="password" placeholder="Hasło" aria-label="Hasło" required autocomplete="current-password">
 <button type="submit">Zaloguj</button> <button type="submit" id="registerMail">Załóż konto</button></form>
 <button type="button" id="recoverMail">Przypomnij hasło</button></details>
 <button hidden id="verifyMail">Wyślij link potwierdzający</button> <button hidden id="checkMail">Sprawdź potwierdzenie</button>
-<button hidden id="cloudBtn"></button> <button hidden id="cloudDelete">Usuń rekord toru</button></div><p id="record"></p><details id="archives"><summary>Rekordy toru • historia fizyki</summary><b>To urządzenie</b><div id="localTimes"></div><div id="cloudTimes"></div></details><div id="paint6"><div><strong>Malowanie</strong><label>Nadwozie<input type="color" id="basePaint"></label><label>Detale<input type="color" id="trimPaint"></label></div><div id="swatches"></div></div>
+<button hidden id="cloudBtn"></button> <button hidden id="cloudDelete">Usuń rekord toru</button></div>
+<button type="button" id="rankLaunch" hidden>Klasyfikacja toru <span>TOP 50 ↗</span></button>
+<dialog id="rankDialog">
+<div class="rankHead"><div><div class="rankLabel">SEKTOR 17 / RS6 / BETA</div><h2 id="rankTitle">Klasyfikacja</h2></div><button id="rankClose" type="button" aria-label="Zamknij klasyfikację">Zamknij ×</button></div>
+<div id="rankOwn"></div>
+<table><thead><tr><th>Poz.</th><th>Zawodnik</th><th>Czas</th></tr></thead><tbody id="rankRows"></tbody></table>
+<div id="rankStatus" role="status"></div>
+<button id="rankRefresh" type="button">Odśwież klasyfikację</button>
+<p class="rankNote">Najlepsze zgłoszone ważne okrążenie każdego zawodnika, niezależnie od ustawień. Wyniki bety nie mają jeszcze weryfikacji serwerowej.</p>
+</dialog><p id="record"></p><details id="archives"><summary>Rekordy toru • historia fizyki</summary><b>To urządzenie</b><div id="localTimes"></div><div id="cloudTimes"></div></details><div id="paint6"><div><strong>Malowanie</strong><label>Nadwozie<input type="color" id="basePaint"></label><label>Detale<input type="color" id="trimPaint"></label></div><div id="swatches"></div></div>
 <section>
 <label>Wolny trening<select id="field"><option value="0">Start z miejsca</option><option value="0" selected>Start lotny</option></select></label>
 <label>Skrzynia<select id="auto"><option value="0">Ręczna · A / S</option><option value="1" selected>Automatyczna</option></select></label>
