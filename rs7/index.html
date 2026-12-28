@@ -1,0 +1,135 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SEKTOR 17 • V8 RS7</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#09121b;color:white;font:15px Arial,sans-serif;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%}#panel{position:fixed;inset:0;overflow:auto;background:linear-gradient(90deg,#06111efc,#0a1524f5 31%,#07111d66 56%,transparent 90%);padding:5vh 5vw}main{width:min(424px,96%)}#brand{font:bold italic 26px Arial;letter-spacing:-1px}em,b{color:#42eed3}small,label{font:bold 12px Arial;letter-spacing:1.5px;text-transform:uppercase;color:#b0c6d9}h1{font:italic 1000 clamp(56px,8vh,92px)/.93 Arial;letter-spacing:-4px;margin:5vh 0 10px}p{line-height:1.55;color:#d0dbe7;font-size:14px}section{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}select,button{cursor:pointer;background:#142637e6;border:1px solid #506377;color:white;font:bold 14px Arial;padding:12px;width:100%;border-radius:5px;margin-top:6px}button:hover,select:hover{border-color:white}#go{background:#42eed3;color:#04161a;font-size:17px;padding:17px;border:none}#actions{display:flex;gap:8px}#err{color:#ffcb72}#hint{position:fixed;bottom:2vh;right:3vw;padding:9px 14px;background:#0b1016dd;color:white;border-left:4px solid #42eed3}#keys{max-width:420px}#wait{position:fixed;inset:0;padding:40vh 10vw;background:#09121b;font-size:21px} [hidden]{display:none!important}@media(max-height:780px){#panel{padding:3vh 4vw}h1{font-size:52px;margin:14px 0 5px}section{gap:7px;margin:9px 0}p{margin:7px 0}select,button{padding:8px}#go{padding:12px}}
+
+#panel{background:linear-gradient(90deg,#050909fa 0%,#0b1016ec 30%,#08131944 53%,transparent 80%);padding:4vh 4vw}main{width:min(440px,97%)}
+h1{font-size:clamp(44px,6.8vh,72px);margin:2vh 0 .7vh}h1 em{color:#42eed3}
+#actions{gap:6px}#actions button{font-size:12px;padding:9px 5px}
+select,button{padding:10px;background:#161f27d9;border-color:#424d55}#go{background:#dbff34;color:#101419;font-style:italic;padding:14px}
+section{margin:13px 0;gap:10px}p{margin:10px 0}#keys{font-size:13px}
+#drawer{background:#081528fa;color:white;width:min(670px,96vw);padding:24px;border:1px solid #546788;border-radius:12px;max-height:92vh}
+dialog::backdrop{background:#020817b5}#drawer h2{margin:0 0 15px}
+#drawer label{letter-spacing:.7px;line-height:1.55}input{accent-color:#dbff34}#drawer input[type=range]{width:99%}
+#drawer output{color:white;float:right;font-size:14px}#drawer button{margin:4px 0}
+#padinfo{line-height:1.6;color:#ffca91;overflow-wrap:anywhere}#mapkeys button{text-align:left}
+#gearbox{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#gearbox input{width:93%;background:#21344d;border:1px solid #415370;color:white;padding:7px}#gearbox label{font-size:11px}
+#hint{pointer-events:none}
+@media(max-height:820px){#panel{padding:2vh 3vw}section{margin:8px 0;gap:5px}h1{font-size:44px;margin:12px 0 6px}select,button{padding:7px}#go{padding:11px}p{margin:6px 0}#keys{font-size:12px}}
+@media(max-width:850px){#hint{display:none}}
+#panel{background:linear-gradient(90deg,#030b1afc,#041120ee 24%,#07152570 43%,transparent 68%)}
+main{width:min(410px,95%)}#switcher{display:flex;gap:7px;margin:2.4vh 0 1.5vh}#switcher button{padding:9px 4px 7px;background:#0a192ad6;border:1px solid #485565;border-radius:4px;color:#c6d3e6;font:bold 11px Arial;letter-spacing:1.3px}#switcher button.current{background:#e8f1ff;color:#081324;border-color:white;box-shadow:inset 0 -4px #ed2447}#switcher svg{width:100%;height:44px;display:block;margin:0 auto 6px}
+#brand em,h1 em{color:#ff3553}#go{background:#e32042;color:white;letter-spacing:.3px}#go:hover{background:#ff3252}#hint{border-color:#ed2140}.flag{display:inline-block;background:linear-gradient(white 50%,#e01842 50%);width:24px;height:15px;vertical-align:middle}#title{letter-spacing:-3px;margin-top:8px}#keys{font-size:12px}#record{font-size:13px;font-variant-numeric:tabular-nums}#movie{margin-top:8px}
+@media(max-height:820px){#switcher svg{height:31px}#switcher{margin:8px 0}#title{font-size:40px}#keys{font-size:11px}}
+#drawer{width:min(870px,96vw);border-top:4px solid #ec2846;background:linear-gradient(133deg,#0c1a2c,#060e1afc);padding:clamp(16px,2.1vw,36px)}#drawer h2{font:bold italic 33px Arial}#handling{font:bold 15px monospace;color:#96edff}#tabs,.row{display:flex;gap:8px;align-items:end}#tabs button,.row>*{flex:1;min-width:0}#tabs .chosen{background:#f9fbff;color:#081327}#tabs button{padding:10px 4px;font-size:13px}#sliders label{padding:15px;background:#152337;border-radius:4px;color:#f8faff}#drawer input[type=range]{accent-color:#58d4ff;margin:18px 0 2px}#drawer output{color:#86e2ff;font-size:13px;white-space:pre}#guide{min-height:44px;color:#cad5eb}#drawer #done{background:#ed2043!important;color:white!important;padding:13px}#drawer .row button{margin:0}.row{margin-top:20px}#drawer #base{background:none;border:none;color:#b1bfce}#drawer #base:hover{color:white}#gearbox input{font-size:19px}#keys{color:#c4d2e7}#keys b{color:#9fe4ff}#setup{background:#1b4162} @media(max-width:710px){#tabs,.row{display:grid;grid-template-columns:repeat(3,1fr)}#sliders{grid-template-columns:1fr}.row{grid-template-columns:1fr 1fr}}
+#panel{background:linear-gradient(90deg,#02141afc,#02141aee 24%,#02141966 47%,transparent 73%)}#brand em,h1 em{color:#47f3ce}#brand{letter-spacing:1.5px}#title{letter-spacing:-.055em;font-style:italic}#switcher button.current,#switcher .current{color:#43f9d1;border:1px solid #25c6ae;background:#073331}#go,#done{background:#45f5cc;color:#041c21;text-transform:uppercase;letter-spacing:1px}#go:hover,#done:hover{background:#95ffe5}select,button{background:#092128ed;border-color:#37565a;border-radius:6px}#drawer{border-color:#45f5cc}#hint{border-color:#45f5cc}#account{padding:9px 0;font-size:13px;color:#8effe2}#mailPanel summary{cursor:pointer;padding:9px 0}#mailPanel input{background:#071d26;color:white;border:1px solid #40636c;border-radius:6px;padding:8px;width:100%;margin:3px 0;font:14px system-ui}#account button{margin-top:5px;font-size:12px}#account [hidden]{display:none}input{accent-color:#42f1c8}#meta{color:#d7e7e6}
+#paint6{margin:8px 0 12px;border:1px solid #335054;background:#06151cc9;border-radius:9px;padding:10px}#paint6>div{display:flex;align-items:center;gap:7px;justify-content:space-between}#paint6 label{display:flex;align-items:center;gap:5px;font-size:12px}#paint6 input{width:34px;height:26px;padding:0;border:none;background:none;cursor:pointer}#swatches{margin-top:8px}#swatches button{flex:1;height:24px;padding:0;border:1px solid #ffffff44}#swatches button[aria-pressed=true]{outline:2px solid white;outline-offset:2px}#archives{font-size:13px;background:#08212bb0;padding:7px;border-radius:6px;margin:6px 0}#archives summary{cursor:pointer;color:#abddd9}#localTimes,#cloudTimes{line-height:1.75}#archives[open] summary{margin-bottom:5px}</style>
+<canvas id="view"></canvas><canvas id="hud"></canvas>
+<div id="rec" hidden style="position:fixed;top:21%;right:3%;background:#a51c36;color:white;font:bold 12px Arial;padding:7px 12px;border-radius:4px">● REC　N • ZAPISZ</div><div id="panel"><main><div id="brand">SEKTOR <em>17</em>　 <small>V8　 /　 RS7　•　BETA</small></div>
+<link rel="stylesheet" href="silnik/menu.css"><div id="switcher"></div><h1 id="title"></h1><small id="meta"></small>
+<style>
+#rankLaunch{margin:8px 0 0;width:100%;border:1px solid #41756f;background:#0c3636;color:#aeffeb;border-radius:7px;padding:12px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:800;cursor:pointer}
+#rankLaunch span{color:#65f5d3;font-size:11px;letter-spacing:1px}
+#nickForm{border:1px solid #41756f;background:#061b24;padding:10px;border-radius:7px;margin:6px 0}
+#nickForm input{display:block;width:100%;padding:10px;background:#102732;color:white;border:1px solid #52998c;border-radius:5px;font:700 15px Arial;text-transform:uppercase}
+#nickForm p{font-size:11px;color:#b3c9cf;line-height:1.5;margin:6px 0}
+#nickName{font-weight:bold;font-size:17px;color:#88ffe1;padding:4px 0;overflow-wrap:anywhere}
+#rankDialog{box-sizing:border-box;width:min(680px,94vw);max-height:87vh;max-height:87dvh;overflow:auto;background:#091921;color:white;border:1px solid #3c686c;border-radius:14px;padding:clamp(12px,3vw,26px);box-shadow:0 12px 60px #000b;font:14px/1.5 system-ui}
+#rankDialog::backdrop{background:#010a12c9}
+#rankDialog .rankHead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#rankDialog h2{margin:0;color:white;font:italic 900 clamp(22px,5vw,36px)/1 Arial;letter-spacing:-.7px}
+#rankDialog .rankLabel{font-size:11px;color:#72f9d6;letter-spacing:2px;font-weight:bold;margin:0 0 6px}
+#rankDialog button{border:1px solid #42626c;background:#13343b;color:white;padding:10px;font-weight:bold;border-radius:6px;cursor:pointer;font-size:12px}
+#rankDialog table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:12px 0}
+#rankDialog th,#rankDialog td{text-align:left;padding:9px 5px;border-bottom:1px solid #284149}
+#rankDialog th{color:#9aafb8;font-size:11px;text-transform:uppercase;letter-spacing:.8px}
+#rankDialog td:last-child,#rankDialog th:last-child{text-align:right}
+#rankDialog td:first-child{width:44px;color:#82aea9}
+#rankDialog td:nth-child(2){overflow-wrap:anywhere}
+#rankDialog tr.mine{background:#164542;color:#8effdf}
+#rankStatus,#rankOwn{color:#bbd2dc;font-size:12px;margin:8px 0}
+#rankDialog .rankNote{color:#8eabb7;font-size:11px;line-height:1.4;margin-top:12px}
+</style><div id="account" hidden><div id="cloudStatus" role="status">Łączenie…</div>
+<div id="nickName" hidden></div>
+<form id="nickForm" hidden>
+<label for="nickInput" style="font-weight:bold">Twój pseudonim</label>
+<input id="nickInput" maxlength="20" minlength="3" required pattern="[A-Za-z0-9_]{3,20}" placeholder="Twój pseudonim" autocomplete="off" spellcheck="false">
+<p>3–20 znaków: litery A–Z, cyfry i _. Pseudonim jest stały. Wybranie go włącza publikowanie Twoich najlepszych czasów na wszystkich torach RS7. Twój adres e-mail pozostaje prywatny.</p>
+<button type="submit" id="nickSave">Dołącz do klasyfikacji</button>
+</form>
+<details id="mailPanel" hidden><summary>E-mail i hasło</summary>
+<form id="mailLogin"><input id="mailAddress" type="email" placeholder="Adres e-mail" aria-label="Adres e-mail" required autocomplete="email"><input id="mailPassword" type="password" placeholder="Hasło" aria-label="Hasło" required autocomplete="current-password">
+<button type="submit">Zaloguj</button> <button type="submit" id="registerMail">Załóż konto</button></form>
+<button type="button" id="recoverMail">Przypomnij hasło</button></details>
+<button hidden id="verifyMail">Wyślij link potwierdzający</button> <button hidden id="checkMail">Sprawdź potwierdzenie</button>
+<button hidden id="cloudBtn"></button> <button hidden id="cloudDelete">Usuń rekord toru</button></div>
+<button type="button" id="rankLaunch" hidden>Klasyfikacja toru <span>TOP 50 ↗</span></button>
+<dialog id="rankDialog">
+<div class="rankHead"><div><div class="rankLabel">SEKTOR 17 / RS7 / BETA</div><h2 id="rankTitle">Klasyfikacja</h2></div><button id="rankClose" type="button" aria-label="Zamknij klasyfikację">Zamknij ×</button></div>
+<div id="rankOwn"></div>
+<table><thead><tr><th>Poz.</th><th>Zawodnik</th><th>Czas</th></tr></thead><tbody id="rankRows"></tbody></table>
+<div id="rankStatus" role="status"></div>
+<button id="rankRefresh" type="button">Odśwież klasyfikację</button>
+<p class="rankNote">Najlepsze zgłoszone ważne okrążenie każdego zawodnika, niezależnie od ustawień. Wyniki bety nie mają jeszcze weryfikacji serwerowej.</p>
+</dialog><p id="record"></p><details id="archives"><summary>Rekord toru • RS7</summary><b>To urządzenie</b><div id="localTimes"></div><div id="cloudTimes"></div></details><div id="paint6"><div><strong>Malowanie</strong><label>Nadwozie<input type="color" id="basePaint"></label><label>Detale<input type="color" id="trimPaint"></label></div><div id="swatches"></div></div>
+<section>
+<label>Wolny trening<select id="field"><option value="0">Start z miejsca</option><option value="0" selected>Start lotny</option><option value="0">Wyjazd z garażu</option></select></label>
+<label>Skrzynia<select id="auto"><option value="0">Ręczna · A / S</option><option value="1" selected>Automatyczna</option></select></label>
+<label>Kontrola trakcji<select id="tc"><option value="1">Włączona</option><option value="0">Wyłączona</option></select></label>
+<label>ABS<select id="abs"><option value="1">Włączony</option><option value="0">Wyłączony</option></select></label>
+<label>Profil<select id="tune"><option>Zrównoważone</option><option>Wysoki docisk</option><option>Niski docisk</option><option hidden disabled>Własne ustawienia</option></select></label>
+<label>Obraz<select id="quality"><option value="1">Auto • cel 60 FPS</option><option value=".72">Płynność</option><option value="1.4">Ultra • stała</option></select></label>
+</section><div style="display:flex;gap:8px;margin-bottom:12px"><button id="setup">Garaż • ustawienia</button><button id="device">Pad i kierownica</button></div><label style="display:flex;align-items:center;gap:12px">V8 <input style="accent-color:#42eed3;flex:1" type="range" min="0" max="100" value="60" id="vol"> U • Wycisz</label><br>
+<div id="pit7"><button id="bind7">Klawisze</button><label>Serwis • następne opony<select id="rubber7"><option>Miękkie</option><option selected>Pośrednie</option><option>Twarde</option></select></label></div><button id="go">Wyjedź na tor</button><div id="actions"><button id="restart" hidden>Nowa sesja</button><button id="demo">Pokaz okrążenia</button><button id="full">Pełny ekran</button></div>
+<div style="display:flex;align-items:end;gap:8px;margin-top:8px"><label style="flex:1">Światło<select id="hour"><option>Dzień</option><option>Złota godzina</option><option>Błękitna godzina</option><option>Po zmroku</option></select></label><button style="flex:1" id="movie">Nagraj pokaz • WebM</button></div><div id="repairs" hidden style="background:#111e2f;border-left:3px solid #ff643d;padding:12px;margin:12px 0"><div id="dmgText" style="line-height:1.55"></div><button id="fixCar" style="width:100%;margin-top:8px">Zaplanuj pit stop</button></div><button id="dataCSV" hidden style="width:100%;margin-top:10px">Pobierz telemetrię CSV • ostatnie 90 s</button><p id="pitHelp7">Q • zgłoś pit stop przed wjazdem. Zjedź do prawej krawędzi 300–235 m przed metą. Automat poprowadzi Cię przez serwis. D • stan bolidu.</p><p id="keys"><b>Z + ↑</b> 65% gazu　 <b>X + ↓</b> Lżejsze hamowanie<br><b>J</b> Podpowiedzi　 <b>N</b> Nagrywaj / zapisz　 <b>U</b> Wycisz<br><b>↑ ↓</b> Gaz i hamulec　 <b>← →</b> Skręt　 <b>A / S</b> Bieg + / −<br><b>Shift</b> KERS　<b>F</b> Kamery TV　 <b>C</b> Kamera　 <b>V</b> Widok w tył　 <b>G</b> Na tor<br><b>T</b> Kontrola trakcji　 <b>B</b> ABS　 <b>M</b> Automat　 <b>H</b> HUD　<b>I</b> FPS<br><b>P / Esc</b> Pauza i ustawienia　 <b>R</b> Ponowny start</p><p id="err"></p>
+</main><small id="hint"><span class="flag"></span>　 17　 /　 POLSKA　 •　 V8　 /　 8 BIEGÓW</small></div>
+<dialog id="drawer">
+<div id="setPage"><h2>GARAŻ <em>17</em></h2>
+<p id="handling"></p><div id="tabs"></div><p id="guide"></p>
+<section id="sliders"></section><div id="gearbox"></div>
+<div class="row"><label>Opony<select id="compound"><option>Miękkie • sprint</option><option>Pośrednie • balans</option><option>Twarde • dystans</option></select></label>
+<label>Profil toru<select id="slot"><option>A</option><option>B</option><option>C</option></select></label>
+<button id="store">Zapisz lokalnie</button><button id="fetchSet">Wczytaj lokalnie</button></div>
+<div id="private7" hidden><div class="row" style="margin-top:10px"><button id="up7" style="background:#46efcb;color:#04181c">Zapisz na koncie</button><button id="down7">Wczytaj z konta</button></div></div>
+<p role="status" id="status7" style="color:#62efd3">Zaloguj się w osobnej karcie, aby zapisywać zestawy na koncie.</p>
+<p>Podczas wymiany opon możesz wcisnąć Esc i zmienić ustawienia w garażu. Poza postojem zmiana konfiguracji rozpoczyna nową sesję. Profile A, B i C przechowują ustawienia, biegi i opony osobno dla każdego toru.</p>
+<button id="base">Przywróć ustawienia bazowe</button>
+</div>
+<div id="padPage" hidden><h2>Sterowanie</h2>
+<p>Podłącz kontroler i naciśnij przycisk. Wybierz urządzenie. Aby przypisać funkcję, kliknij ją, po czym rusz osią lub wciśnij przycisk. Zacznij z puszczonymi pedałami i kierownicą na wprost. Przy skręcie obróć w prawo.</p>
+<select id="pad"></select><p id="padinfo"></p>
+<section id="mapkeys"></section>
+<label>Martwa strefa <output id="dzVal"></output><input type="range" min="0" max="30" value="7" id="dz"></label>
+<label>Czułość przy środku <output id="sensVal"></output><input type="range" min="30" max="150" value="90" id="sens"></label>
+<button id="defpad">Domyślny układ pada</button></div>
+<button id="done" style="background:#dbff34;color:#061121">Gotowe</button></dialog>
+<div id="wait">SEKTOR <em>17</em>　 /　 Przygotowanie toru…</div>
+<script>window.onerror=(msg,url,line)=>{document.getElementById('wait').hidden=false;document.getElementById('wait').textContent='Problem z uruchomieniem 3D. Włącz akcelerację sprzętową w Edge lub Chrome. '+msg+' '+line}</script>
+<script src="silnik/three.min.js"></script>
+<script src="tory/katalog.js"></script>
+<script>document.write('<script src="tory/'+slugs[raceID]+'.js"><\/script>')</script>
+<script src="tory/wybor.js"></script>
+<script src="silnik/scene.js"></script>
+<script src="silnik/track.js"></script>
+<script src="silnik/alpine.js"></script>
+<script src="bolid/car.js"></script>
+<script src="bolid/body.js"></script>
+<script src="bolid/finish.js"></script>
+<script src="bolid/forma.js"></script>
+<script src="bolid/aero.js"></script>
+<script src="bolid/lakier.js"></script>
+<script src="bolid/evo.js"></script>
+<script src="silnik/cinema.js"></script>
+<script src="silnik/lighting.js"></script>
+<script src="silnik/dolina.js"></script>
+<script src="silnik/after.js"></script>
+<script src="silnik/festival.js"></script>
+<script src="bolid/mesh7.js"></script><script src="bolid/studio7.js"></script>
+<script src="silnik/miejsca.js"></script><script src="silnik/speed.js"></script><script src="silnik/fast.js"></script>
+<script src="silnik/config.js"></script>
+<script src="silnik/drive.js"></script>
+<script src="silnik/sound.js"></script>
+<script src="silnik/capture.js"></script>
+<script src="silnik/rs7.js"></script><script src="silnik/play.js"></script>
+<script src="silnik/kolor.js"></script>
+<style>#s17touch{position:fixed;inset:0;z-index:9999;pointer-events:none;display:none;user-select:none;-webkit-user-select:none}#s17touch .cluster{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:8px;align-items:end}#s17touch .left{left:12px}#s17touch .right{right:12px}#s17touch button{pointer-events:auto;touch-action:none;width:clamp(48px,10vw,76px);height:clamp(48px,10vw,76px);padding:0;margin:0;background:#101b2bd9;color:white;border:1px solid #aab9ca;border-radius:12px;font:bold 13px Arial}#s17touch button[data-key=ArrowUp]{background:#087c50df;height:80px}#s17touch button[data-key=ArrowDown]{background:#a32626df}#s17touch .top{position:absolute;top:8px;right:8px;display:flex;gap:5px}#s17touch .top button{height:36px;width:48px;font-size:11px}#s17touch button:active{filter:brightness(1.7)}#s17touch .rotate{position:absolute;top:48px;left:50%;transform:translateX(-50%);background:#09121bd9;padding:5px;font:12px Arial;display:none}@media(orientation:portrait){#s17touch .rotate{display:block}#s17touch .cluster{gap:4px}#s17touch button{width:44px;font-size:10px}}@media(pointer:coarse){body{overscroll-behavior:none}header{flex-wrap:wrap}#drawer{max-width:96vw;padding:12px}}</style><div id="s17touch"><div class="rotate">Obróć telefon poziomo</div><div class="cluster left"><button type="button" data-key="ArrowLeft">◀</button><button type="button" data-key="ArrowRight">▶</button></div><div class="cluster right"><button type="button" data-key="ShiftLeft">KERS</button><button type="button" data-key="ArrowDown">HAM</button><button type="button" data-key="ArrowUp">GAZ</button></div><div class="top"><button type="button" data-key="KeyS">−</button><button type="button" data-key="KeyA">+</button><button type="button" data-key="KeyC">KAM</button><button type="button" data-key="KeyQ">BOX</button><button data-key="KeyP">PAUZA</button></div></div><script>(()=>{const el=document.getElementById('s17touch');const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;const held=new Map();function send(k,type){window.dispatchEvent(new KeyboardEvent(type,{code:physical7(k),key:k,bubbles:true,cancelable:true,ctrlKey:k==='ControlLeft',shiftKey:k==='ShiftLeft'}))}function release(id){const k=held.get(id);if(k){held.delete(id);if(![...held.values()].includes(k))send(k,'keyup')}}function clear(){for(const id of [...held.keys()])release(id)}for(const b of el.querySelectorAll('button')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);const k=b.dataset.key;held.set(e.pointerId,k);send(k,'keydown')});for(const t of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(t,e=>release(e.pointerId));b.addEventListener('contextmenu',e=>e.preventDefault())}window.addEventListener('blur',clear);document.addEventListener('visibilitychange',clear);function update(){const show=mobile&&document.getElementById("panel").hidden && document.getElementById("wait").hidden;if(!show&&held.size)clear();el.style.display=show?'block':'none';requestAnimationFrame(update)}update()})();</script><style>@media(pointer:coarse){#s17touch button{touch-action:none}#s17touch .cluster{bottom:max(12px,env(safe-area-inset-bottom))}#s17touch .top{top:6px;right:50%;transform:translateX(50%)}#s17touch .top button{height:30px;width:43px}#panel{padding:18px 4vw 50px}#panel main{margin:auto}#panel h1{font-size:clamp(35px,8vw,60px);letter-spacing:-2px;margin:17px 0 8px}#switcher button{font-size:10px}#s17touch button{font-weight:bold}#drawer{max-height:92dvh;overflow:auto}}</style><script src="konto/profil.js"></script></html>
