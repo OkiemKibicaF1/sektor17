@@ -47,6 +47,49 @@
 @media(max-width:890px){#hub .summary{grid-template-columns:1fr 1fr}#hub .body{grid-template-columns:1fr}#hub .side{display:grid;grid-template-columns:1fr 1fr;gap:8px}#hub .side section{margin:0}#hub #cards{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:550px){#hub .summary,#hub .side{grid-template-columns:1fr}#hub #cards{grid-template-columns:1fr 1fr}#hub .banner{height:92px}#hub .wrap{padding:0 9px}}
 </style>
+<style>
+#hub #pages,#hub .side,#hub #pages>div,#hub .body{min-width:0}
+#hub #globalPanel{margin-top:12px}
+#hub #messages{white-space:pre-wrap}
+#hub #messages small{margin-right:5px}
+#hub #messages strong{margin-right:6px}
+#hub #chatError{color:#ae0822}
+#hub #homeSlot #globalPanel{margin:0}
+#hub .scorebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+#hub .scorebar strong{font-size:17px}
+#hub #circuit{margin-left:auto}
+#hub .fast{font-weight:bold;color:#0b6737}
+#hub .mine{color:#b30923}
+#hub .power{display:flex;align-items:center;gap:5px}
+#hub .power .meter{width:72px}
+#hub #topRows{max-height:510px}
+#hub #topRows th{position:sticky;top:0;z-index:1}
+#hub #topRows,#hub #timing{font-variant-numeric:tabular-nums}
+#hub #timing table{color:white;background:#15191f}
+#hub #timing tr:nth-child(even){background:#262d36}
+#hub #timing td:nth-child(5){color:#69efac}
+#hub #timing td,#hub #timing th{padding:7px 5px}
+#hub #onlineList{color:#116839;overflow-wrap:anywhere;line-height:1.75;font-weight:bold}
+#hub #emojis{display:flex;flex-wrap:wrap;gap:2px;margin:6px 0}
+#hub #emojis button{padding:4px;background:transparent;font-size:19px}
+#hub #emojis button:hover{background:#ced7df}
+#hub #messages{background:white;border:1px solid #cbd0d7;min-height:145px}
+#hub #messages a{color:#154db2}
+#hub #messages strong{color:#9e1124}
+#hub #send{margin:8px 0 2px}
+#hub #send input{flex:1;min-width:120px}
+#hub #send button,#hub button[aria-pressed=true]{background:#ab0920}
+#hub #topRows td,#hub #topRows th{padding:8px 6px}
+#hub #saveStatus{display:block;color:#233c56;font-weight:600;line-height:1.5}
+#saveRace{color:#c3d6e5;overflow-wrap:anywhere}
+#hub #tabs button{padding:13px 10px}
+#hub #trackGo{max-width:245px;margin:12px 0}
+#hub .smnote{display:block;margin:10px 0 0}
+#hub .news button{background:transparent;padding:0 6px;color:#75efb2}
+#hub #cards button.chosen{border-color:#b60016;box-shadow:inset 0 -3px #b60016}
+#hub #topRows td:nth-child(3){font-family:monospace;font-size:14px}
+@media(max-width:670px){#hub #tabs{flex-wrap:wrap}#hub #tabs button{padding:10px 8px;font-size:11px}#hub #circuit{margin-left:0}#hub #topRows td,#hub #topRows th{font-size:12px}}
+</style>
 <div id="hub">
 <div class="bar"><div class="wrap row"><span>SEKTOR 17　 /　 MISTRZOSTWA 2D</span><span id="who">Trening lokalny</span></div></div>
 <div class="nav"><nav id="tabs" class="wrap"></nav></div>
@@ -65,29 +108,34 @@
 <section><h3>Statystyki treningu</h3><div id="stats"></div></section>
 <section><h3>Finanse zespołu</h3><small>Plan testowy</small><strong class="big" id="cash"></strong><small id="spent"></small><p><button onclick="showPage('garage')">Rozwijaj bolid →</button></p></section>
 </div>
-<div class="news"><strong id="weektitle"></strong>　 /　 Trening pon. 20:30 – pt. 19:55　 •　 Kwalifikacje pt. 20:00 – niedz. 19:30　 •　 Wyścig niedz. 20:00 – pon. 20:00</div>
-<section><div class="row"><div><b id="balance">Liga wymaga połączenia z serwerem.</b><br><small>Ustaw części w zakładce Bolid. Przy starcie rozliczamy zmiany • zwrot 100% w treningu, 70% w kwalifikacjach i wyścigu.</small></div><button id="join" disabled>Sesja ligowa</button></div></section><div class="body"><div class="side">
+<div class="news" id="preBar"><strong>Testy przedsezonowe　 /　 01 · Valtora</strong>　 <button onclick="selectTrack2(0);showPage('home')">Wyniki Valtory</button>　 <button onclick="showPage('circuits')">Wszystkie tory →</button></div>
+<div class="news" id="seasonBar" hidden><strong id="weektitle"></strong>　 /　 Trening pon. 20:30 – pt. 19:55　 •　 Kwalifikacje pt. 20:00 – niedz. 19:30　 •　 Wyścig niedz. 20:00 – pon. 20:00</div>
+<section hidden id="seasonJoin"><div class="row"><div><b id="balance">Liga wymaga połączenia z serwerem.</b><br><small>Ustaw części w zakładce Bolid. Przy starcie rozliczamy zmiany • zwrot 100% w treningu, 70% w kwalifikacjach i wyścigu.</small></div><button id="join" disabled>Sesja ligowa</button></div></section><div class="body"><div class="side"><section id="presence" hidden><h3>Na czacie　 /　 <span id="onlineCount">—</span></h3><div id="onlineList">Zaloguj się, by zobaczyć obecnych.</div><small>Aktywni w ostatnich 2 min 15 s</small></section>
 <section><h3>Twój prywatny profil</h3><div id="profile"></div></section>
 <section><h3>Sponsor główny</h3><div id="contract"></div><p><button onclick="showPage('sponsors')">Sponsorzy</button></p></section>
 </div>
 <div id="pages">
-<div id="home"><section><h3>Kalendarz　 /　 12 rund</h3><div id="cards"></div></section><section><h3>Ostatnie 15 okrążeń　 /　 Tylko Ty</h3><div id="recent" class="scroll"></div></section></div>
+<div id="circuits"><section><h3>Tory　 /　 Jazda swobodna</h3><div id="cards"></div><button class="go" id="trackGo">Jedź</button></section><div id="trackSlot"></div></div>
+<div id="home"><div id="homeSlot"><section id="globalPanel"><h3>Najlepsze okrążenia　 /　 Globalne TOP 50</h3>
+<div class="scorebar"><strong id="globalCaption"></strong><select id="circuit" aria-label="Wybierz tor do rankingu"></select></div>
+<div class="scroll" id="topRows">Wyniki online są dostępne po otwarciu strony z hostingu.</div>
+<small class="smnote">Moc w skali 1–10 z rekordowego przejazdu • ustawienia części są prywatne</small><small id="saveStatus" role="status">Zaloguj się i wybierz pseudonim, żeby zapisywać wyniki.</small></section></div><section><h3>Ostatnie 15 okrążeń　 /　 Tylko Ty</h3><div id="recent" class="scroll"></div></section></div>
 <section id="garage"><h3>Bolid　 /　 Rozwój części</h3><div id="partslist" class="scroll"></div><p id="costnote"></p><button id="usecar" class="go">Testuj bolid w jeździe swobodnej</button><p><small>Podczas treningu odzyskujesz 100% ceny obniżonego poziomu. Swobodne testy w garażu na torze nie obciążają budżetu.</small></p></section>
 <section id="money"><h3>Finanse　 /　 Raport operacji</h3><div id="ledger" class="scroll"></div></section>
 <section id="help"><h3>Pomoc kierowcy</h3>
-<h4>Od czego zacząć?</h4><p>Wybierz tor w kalendarzu, a następnie Jazda swobodna. Testuj ustawienia części, opony i pogodę bez wydawania środków. Pierwsze przekroczenie mety rozpoczyna pomiar; dalsze pełne okrążenia mają trzy sektory. Jazda swobodna nie wpływa na klasyfikację ligową.</p>
+<h4>Od czego zacząć?</h4><p>Wybierz tor w zakładce Tory, a następnie Jazda swobodna. Testuj ustawienia części, opony i pogodę bez wydawania środków. Pierwsze przekroczenie mety rozpoczyna pomiar; dalsze pełne okrążenia mają trzy sektory. Jazda swobodna nie wpływa na klasyfikację ligową.</p>
 <h4>Sterowanie i tor</h4><p>Strzałka w górę to gaz, w dół hamulec lub cofanie, lewo i prawo to skręt. Spacja to hamulec ręczny. W jeździe swobodnej P wstrzymuje, R restartuje sesję, M przełącza mapę. Skrzynia działa automatycznie. Nie ma paliwa, DRS ani KERS.</p><p>Trawa spowalnia bolid, ale sam wyjazd na nią nie unieważnia okrążenia. Niewidzialne bandy ograniczają skróty. Należy przejechać bramki pomiarowe we właściwej kolejności. Kolizje uszkadzają bolid i zużywają opony. Do boksu wjeżdżaj wyznaczonym wjazdem. Zatrzymaj samochód na turkusowym polu, aby naprawić bolid i wymienić opony, a następnie wyjedź aleją.</p>
-<h4>Tydzień ligowy</h4><ul><li>Trening: poniedziałek 20:30 – piątek 19:55, dowolna liczba okrążeń i pełny zwrot kosztów obniżenia części.</li><li>Kwalifikacje: piątek 20:00 – niedziela 19:30, dowolna liczba okrążeń, zwrot 70% kosztów obniżenia części.</li><li>Wyścig: niedziela 20:00 – poniedziałek 20:00, jedna próba, 20 okrążeń i obowiązkowy pit stop. Pierwszy w kwalifikacjach startuje bez opóźnienia, kolejni co 2,5 s, maksymalnie 27,5 s. Wyjście z wyścigu kończy próbę.</li></ul><p>Pod czatem od niedzieli 20:01 udostępniane są kolejne okrążenia wyścigu; później pojawiają się także przejazdy ukończone po tej godzinie. Ustawienia są prywatne, trening i kwalifikacje publiczne. Historia sezonów zapełnia się po zakończeniu pełnego sezonu 12 rund.</p>
+<h4>Globalne TOP 50 i LIVE</h4><p>Po zalogowaniu i wyborze pseudonimu każde pełne okrążenie jazdy swobodnej trafia do LIVE i powiększa licznik na danym torze. Ręcznie wpisane parametry testowe wykluczają publikację. Suwakami części możesz sterować dowolnie. Zastosuj zmiany przed startem. Moc to zaokrąglona średnia poziomów ośmiu części w chwili ustanowienia rekordu. Wyświetlamy datę rekordu, a w LIVE godzinę zapisu i sektory. Wymagane jest połączenie z siecią. Wyniki sprzed aktualizacji pozostają prywatne.</p><p>W czasie testów wyróżniamy Valtorę. W zakładce Tory możesz jeździć na wszystkich 12 trasach. Czat rozpoznaje pełne adresy https:// i http://.</p><h4>Tydzień ligowy po uruchomieniu mistrzostw</h4><ul><li>Trening: poniedziałek 20:30 – piątek 19:55, dowolna liczba okrążeń i pełny zwrot kosztów obniżenia części.</li><li>Kwalifikacje: piątek 20:00 – niedziela 19:30, dowolna liczba okrążeń, zwrot 70% kosztów obniżenia części.</li><li>Wyścig: niedziela 20:00 – poniedziałek 20:00, jedna próba, 20 okrążeń i obowiązkowy pit stop. Pierwszy w kwalifikacjach startuje bez opóźnienia, kolejni co 2,5 s, maksymalnie 27,5 s. Wyjście z wyścigu kończy próbę.</li></ul><p>Pod czatem od niedzieli 20:01 udostępniane są kolejne okrążenia wyścigu; później pojawiają się także przejazdy ukończone po tej godzinie. Ustawienia są prywatne, trening i kwalifikacje publiczne. Historia sezonów zapełnia się po zakończeniu pełnego sezonu 12 rund.</p>
 <h4>Konto i budżet</h4><p>Zaloguj się przez Google lub zweryfikowany e-mail i wybierz pseudonim. Plan części jest prywatny w przeglądarce, a ligowe saldo i zakupione części są zapisywane na serwerze po rozpoczęciu sesji. Budżet startowy wynosi 33 000 000. Poziomy części i Twoje ostatnie 15 okrążeń nie są częścią publicznych wyników. Sponsorzy pozostają nieaktywni.</p><p>Do zatwierdzania wyników ligowych potrzebny jest działający serwer ligi. System weryfikuje zapis sterowania, przebieg symulacji i kolejność bramek. Nie gwarantuje wykrycia każdej formy oszustwa.</p></section>
 <section id="account"><h3>Konto kierowcy</h3><div id="status">Trening lokalny • Konto i czat dostępne po wdrożeniu online.</div>
 <div hidden id="login"><button id="google">Google</button> lub <input id="email" placeholder="E-mail" type="email"><input id="pass" type="password" placeholder="Hasło"><button id="enter">Zaloguj</button><button id="register">Załóż konto</button><button id="recover">Przypomnij hasło</button></div>
 <div hidden id="claim"><input id="nick" placeholder="Nick A–Z, 0–9, _" maxlength="20"><button id="reserve">Zapisz pseudonim</button></div><button hidden id="logout">Wyloguj</button><div id="error"></div></section>
-<section id="rankingPage"><h3>Klasyfikacja tygodnia • publiczna</h3> <button id="ranking">Odśwież</button><div class="feed" id="rankRows">Wyniki dostępne po wdrożeniu ligi.</div></section><section id="chat"><h3>Czat kierowców　 /　 2D</h3><div class="feed" id="messages">Zaloguj się, aby zobaczyć rozmowę.</div><form id="send"><input disabled id="message" maxlength="350" placeholder="Napisz wiadomość…"><button disabled id="post">Wyślij</button></form><button hidden id="older">Wczytaj starsze wiadomości</button><p><small>Wiadomości są zachowywane w historii czatu. Możesz wczytać wcześniejszą rozmowę.</small></p><hr><h4 id="broadcast">LIVE • niedziela 20:00</h4><select id="liveLap"></select><div class="scroll" id="liveTable"></div></section>
+<div id="rankingPage"><section><h3>Wyniki</h3><button id="gMode">Globalne TOP 50</button> <button id="lMode">Mistrzostwa</button></section><div id="resultSlot"></div><section id="leagueTab" hidden><h3>Klasyfikacja tygodnia</h3> <button id="ranking">Odśwież</button><div class="feed" id="rankRows">Wyniki dostępne po wdrożeniu ligi.</div></section></div><div id="chat"><section><h3>Czat kierowców　 /　 2D</h3><div class="feed" id="messages">Zaloguj się, aby zobaczyć rozmowę.</div><form id="send"><input disabled id="message" maxlength="350" placeholder="Napisz wiadomość…"><button disabled id="post">Wyślij</button></form><div id="emojis" aria-label="Emotikony"></div><div id="chatError" role="status"></div><button hidden id="older">Wczytaj starsze wiadomości</button><p><small>Wiadomości są zachowywane w historii czatu. Możesz wczytać wcześniejszą rozmowę.</small></p></section><section><h3>Wyniki LIVE　 /　 15 ostatnich okrążeń ze wszystkich torów</h3><div class="scroll" id="timing">Otwórz grę online, aby zobaczyć przejazdy.</div></section><div id="chatSlot"></div><section id="raceBroadcast" hidden><h4 id="broadcast">LIVE • niedziela 20:00</h4><select id="liveLap"></select><div class="scroll" id="liveTable"></div></section></div>
 <section id="history"><h3>Historia sezonów</h3><div class="row"><label>Sezon <select id="archiveSeason" disabled><option>Brak zakończonych sezonów</option></select></label><label>Tor <select id="archiveTrack" disabled></select></label><label>Sesja <select id="archivePhase" disabled><option value="T">Trening</option><option value="Q">Kwalifikacje</option><option value="R">Wyścig</option></select></label><button id="archiveLoad" disabled>Pokaż</button></div><div class="scroll" id="archiveRows"><p>Nie ma jeszcze zakończonych sezonów.</p></div></section>
 <section id="sponsors"><h3>Sponsorzy</h3><p>Brak aktywnych kontraktów.</p></section></div></div></div></div>
 <main id="race" hidden><header><b>SEKTOR <em>17</em>　 /　 <span id="trackName"></span></b><button id="back">Wróć do padoku</button><div><button id=pause>Pauza · P</button> <button id=full>Pełny ekran</button></div></header>
 <article><section id=stage><canvas width=900 height=700 id=screen></canvas><div id=notice></div></section>
-<aside><h3>GARAŻ　 /　 TEST 2D</h3><div id="leagueInfo"></div><hr><div id=parts></div><hr><label class=row>Opony<select id=tire></select></label><label class=row>Pogoda<select id=weather></select></label><details><summary>Parametry testowe • opcjonalne</summary><label class=row>Użyj wpisanych danych<input type=checkbox id=manual></label><div id=custom></div><small>Puste pola korzystają z domyślnych parametrów. Poziom ekipy domyślnie wynosi 5.</small></details><p class=row id=perf></p><button class=go id=apply>Zastosuj i wróć na start</button>
+<aside><h3>GARAŻ　 /　 TEST 2D</h3><div id="leagueInfo"></div><small id="saveRace" role="status"></small><hr><div id=parts></div><hr><label class=row>Opony<select id=tire></select></label><label class=row>Pogoda<select id=weather></select></label><details><summary>Parametry testowe • opcjonalne</summary><label class=row>Użyj wpisanych danych<input type=checkbox id=manual></label><div id=custom></div><small>Puste pola korzystają z domyślnych parametrów. Poziom ekipy domyślnie wynosi 5.</small></details><p class=row id=perf></p><button class=go id=apply>Zastosuj i wróć na start</button>
 <hr><h3>OSTATNIE OKRĄŻENIA</h3><div id=hist>Brak czasów</div><hr><small>↑ gaz　 ↓ hamulec / wsteczny<br>← → skręt　 Spacja ręczny<br>R restart　 P pauza　 M mapa</small></aside></article><footer>* Prędkość umowna ×10. Trening • Czas rusza po naciśnięciu gazu. W boksach zatrzymaj bolid na turkusowym polu. Zmiana ustawień rozpoczyna nową sesję.</footer></main>
 <script>function week(now=Date.now()){
  let z=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Warsaw',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'}).formatToParts(new Date(now)).map(p=>[p.type,+p.value]))
@@ -189,6 +237,9 @@ function reset(){
  document.activeElement?.blur?.();
  preview();cfg=setup();keys={};paused=false;accum=0
  state={x:746,y:2370,a:Math.PI*2.5,next:1,custom:!!$("manual").checked,setup:entries.slice(0,3).map((_,i)=>$("u"+i).value).join("/"),v:0,dx:0,dy:0,hot:5,rubber:100,health:100,steer:.08,clock:0,started:false,lap:0,start:0,split:0,sector:0,best:Infinity,pb:[],records:[Infinity,Infinity,Infinity],colors:[],times:[],list:[],msg:'',until:0}
+ state.rankPower=Math.round(entries.reduce((sum,_,i)=>sum+Number($('u'+i).value),0)/entries.length)
+ state.rankOwner=uid
+ $('saveRace').textContent=eventRun?'':state.custom?'Parametry testowe • bez rankingu':publishFree?'Jazda swobodna • TOP 50':'Jazda lokalna • bez rankingu'
  $('hist').textContent='Brak czasów';$('pause').textContent='Pauza · P'
 }
 $('apply').onclick=reset
@@ -324,6 +375,9 @@ async function fixedSurface(i){
 let api=null,eventRun=null,weekData=null,wallet=null,busy=false
 const phases={T:'Trening',Q:'Kwalifikacje',R:'Wyścig',B:'Przerwa'}
 function schedule(){
+ $('seasonJoin').hidden=$('seasonBar').hidden=$('raceBroadcast').hidden=preseason
+ $('preBar').hidden=!preseason
+ if(preseason){$('ranking').hidden=true;$('rankRows').textContent='Testy przedsezonowe • Valtora. Mistrzostwa jeszcze się nie rozpoczęły.';return}
  let w=weekData?.w||week()
  $('weektitle').textContent=phases[w.phase]+' • '+tracks[w.idx][0]
  $('join').disabled=busy||opening||!api||!wallet||uid==='guest'||w.phase==='B'
@@ -341,6 +395,7 @@ function paintLive(){
  $('liveTable').innerHTML=table(['Kierowca','Opóźnienie','Kółko '+n,'Łącznie','Status'],rows.map(r=>[r.nick,(r.delay/1000).toFixed(1)+' s',fmt(r.times[n-1]),fmt(r.total),n===20?r.status:'']))
 }
 async function loadWeek(){
+ if(preseason)return
  if(!api)return
  try{weekData=await api({op:'view'});let old=$('liveLap').value
  $('rankRows').innerHTML='<h4>Trening</h4>'+ranking(weekData.T)+'<h4>Kwalifikacje</h4>'+ranking(weekData.Q)
@@ -376,7 +431,7 @@ function lockRace(on){
  for(let id of ['apply','pause','tire','weather','manual',...entries.map((_,i)=>'u'+i)])$(id).disabled=on
 }
 async function enterWeek(){
- if(!wallet||!weekData||busy||active||opening)return
+ if(preseason||!wallet||!weekData||busy||active||opening)return
  let w=weekData.w,parts=teamState.parts.slice(),cost=charge(),cashLeft=wallet.cash-cost
  if(cashLeft<0)return alert('Za mało środków na koncie ligowym.')
  if(!confirm(phases[w.phase]+' • '+tracks[w.idx][0]+'\nPo rozliczeniu pozostanie '+cash(cashLeft)+'.\n'+(w.phase==='R'?'START zużywa jedyną próbę. Wymagany pit stop.':'Zatwierdzić ustawienia i rozpocząć?')))return
@@ -388,7 +443,7 @@ async function enterWeek(){
  $('manual').checked=false;for(let id of ['tire','weather'])$(id).selectedIndex=0
  await $('cards').children[w.idx].launch(surface)
  eventRun={...start,phase:w.phase,week:w.id,start:performance.now(),keys:'',chain:Promise.resolve(),status:'',done:false}
- lockRace(true);$('balance').textContent='Saldo ligowe • '+cash(start.cash)
+ lockRace(true);$('saveRace').textContent='';$('balance').textContent='Saldo ligowe • '+cash(start.cash)
  }catch(e){alert(e.message)}finally{busy=false;schedule()}
 }
 function saveLap(s,t){
@@ -416,10 +471,154 @@ function raceInfo(){
 
 let selected=0,ownerId=null,teamState,driver='Gość'
 const cash=n=>n.toLocaleString('pl-PL').replaceAll('\u00a0',' '),prices=[0,0,300000,450000,650000,900000,1200000,1550000,1950000,2400000,2900000]
-const navItems={home:'Start',garage:'Bolid',money:'Finanse',rankingPage:'Wyniki',history:'Historia',sponsors:'Sponsorzy',chat:'Czat',account:'Konto',help:'Pomoc'}
+const navItems={home:'Start',circuits:'Tory',garage:'Bolid',money:'Finanse',rankingPage:'Wyniki',history:'Historia',sponsors:'Sponsorzy',chat:'Czat',account:'Konto',help:'Pomoc'}
+const preseason=true
+let page2='home',onPage2=()=>{},publishFree=null,resultsMode='global'
+function displayLap(ms){return ms<60000?(ms/1000).toFixed(3):fmt(ms)}
+function trackLabel(i){return String(i+1).padStart(2,'0')+' · '+tracks[i][0]}
+function dateText(t,short=false){
+ const d=t?.toDate?.()
+ return d?short?d.toLocaleTimeString('pl-PL'):d.toLocaleString('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'…'
+}
+function selectTrack2(i){
+ selected=i
+ $('circuit').value=String(i)
+ dashboard()
+ $('trackGo').textContent='Jedź • '+tracks[i][0]
+ $('globalCaption').textContent='Jazda swobodna • wszystkie sezony'
+ onPage2()
+}
+function placeBoard(){
+ const dest=page2==='rankingPage'?'resultSlot':page2==='chat'?'chatSlot':page2==='circuits'?'trackSlot':'homeSlot'
+ $(dest).append($('globalPanel'))
+ $('globalPanel').hidden=page2==='rankingPage'&&resultsMode==='league'
+ $('leagueTab').hidden=resultsMode!=='league'
+ $('gMode').setAttribute('aria-pressed',String(resultsMode==='global'))
+ $('lMode').setAttribute('aria-pressed',String(resultsMode==='league'))
+ onPage2()
+}
+function globalRows(rows){
+ if(!rows.length)return '<p>Jeszcze bez wyniku. Pierwsze mierzone okrążenie otworzy tabelę.</p>'
+ return table(['Poz.','Kierowca','Rekord','Do lidera','Okr.','Moc','Data rekordu'],rows.map((r,j)=>[
+ j+1,'<strong class="'+(r.nick===driver?'mine':'')+'">'+r.nick+'</strong>',
+ '<span class="'+(j?'fast':'time')+'">'+displayLap(r.ms)+'</span>',
+ j?'+'+((r.ms-rows[0].ms)/1000).toFixed(3):'—',r.count,
+ '<span class="power" title="'+r.power+'/10">'+meter(r.power)+'<small>'+r.power+'/10</small></span>',dateText(r.date)]))
+}
+function liveRows(rows){
+ return rows.length?table(['Godzina','Kierowca','Tor','Okr.','Czas','S1','S2','S3'],rows.map(r=>[
+ dateText(r.time,true),r.nick,tracks[+r.track][0],r.number,'<strong>'+displayLap(r.ms)+'</strong>',...r.sectors.map(displayLap)])):'Czekamy na pierwsze pomiarowe okrążenie.'
+}
+function chatLine(div,d){
+ const small=document.createElement('small'),who=document.createElement('strong')
+ small.textContent=dateText(d.time)+'  '
+ who.textContent=d.nick+'   '
+ div.append(small,who)
+ for(const piece of String(d.body).split(/(https?:\/\/[^\s<>"']+)/gi)){
+  if(/^https?:\/\//i.test(piece)){
+   try{
+    const url=new URL(piece)
+    if(['https:','http:'].includes(url.protocol)&&!url.username&&!url.password){
+     const a=document.createElement('a');a.href=url.href;a.rel='noopener noreferrer nofollow ugc';a.target='_blank';a.textContent=piece;div.append(a);continue
+    }
+   }catch{}
+  }
+  div.append(document.createTextNode(piece))
+ }
+}
+function initFree(){
+ $('circuit').innerHTML=tracks.map((_,i)=>'<option value="'+i+'">'+trackLabel(i)+'</option>').join('')
+ $('circuit').onchange=()=>selectTrack2(+$('circuit').value)
+ $('trackGo').onclick=()=>$('play').click()
+ $('gMode').onclick=()=>{resultsMode='global';placeBoard()}
+ $('lMode').onclick=()=>{resultsMode='league';placeBoard();loadWeek()}
+ for(const symbol of ['🏁','🏎️','🔥','👏','😂','❤️','👍','😎','😅','😮','💪','🏆']){
+  const b=document.createElement('button');b.type='button';b.textContent=symbol
+  b.onclick=()=>{const el=$('message');if(el.disabled||el.value.length+symbol.length>350)return;el.setRangeText(symbol,el.selectionStart,el.selectionEnd,'end');el.focus()}
+  $('emojis').append(b)
+ }
+ selectTrack2(0)
+}
+function connectFree(F,db,auth){
+ const bestRef=(id,n)=>F.doc(db,'s17Global',String(id),'best',n)
+ const stream=F.collection(db,'s17LiveLaps')
+ let watching=-1,stopRank=()=>{},stopLive=null,stopPeople=null,people=[],me='',lastBeat=0
+ function drawPeople(){
+  const names=people.filter(p=>Date.now()-p.at<135000).map(p=>p.nick).sort()
+  $('onlineCount').textContent=String(names.length)
+  $('onlineList').textContent=names.join('   •   ')||'Brak aktywnych kierowców'
+ }
+ function heartbeat(){
+  if(!me||page2!=='chat'||active||document.hidden||Date.now()-lastBeat<55000)return
+  lastBeat=Date.now()
+  F.setDoc(F.doc(db,'s17ChatOnline',me),{seen:F.serverTimestamp()}).catch(()=>{$('onlineList').textContent='Nie udało się potwierdzić obecności.'})
+ }
+ function sync(){
+  const chatOpen=page2==='chat'&&!active&&!document.hidden
+  const target=!document.hidden&&!active&&(['home','circuits','chat'].includes(page2)||page2==='rankingPage'&&resultsMode==='global')?selected:-1
+  if(target!==watching){
+   stopRank();watching=target
+   if(target>=0){
+    $('topRows').textContent='Ładowanie wyników…'
+    const q=F.query(F.collection(db,'s17Global',String(target),'best'),F.orderBy('ms'),F.limit(50))
+    stopRank=F.onSnapshot(q,snap=>{
+     if(target!==watching)return
+     const rows=snap.docs.map(x=>x.data())
+     $('topRows').innerHTML=globalRows(rows)
+    },()=>{$('topRows').textContent='Brak dostępu do TOP 50. Sprawdź reguły Firestore.'})
+   }
+  }
+  if(chatOpen&&!stopLive){
+   stopLive=F.onSnapshot(F.query(stream,F.orderBy('time','desc'),F.limit(15)),snap=>{
+    $('timing').innerHTML=liveRows(snap.docs.map(x=>x.data()))
+   },()=>{$('timing').textContent='Nie udało się pobrać wyników LIVE.'})
+   requestAnimationFrame(()=>{$('messages').scrollTop=$('messages').scrollHeight})
+  }
+  if(!chatOpen&&stopLive){stopLive();stopLive=null}
+  if(chatOpen&&me&&!stopPeople){
+   heartbeat()
+   stopPeople=F.onSnapshot(F.query(F.collection(db,'s17ChatOnline'),F.orderBy('seen','desc'),F.limit(200)),snap=>{
+    people=snap.docs.map(x=>({nick:x.id,at:x.data().seen?.toMillis()??Date.now()}));drawPeople()
+   },()=>{$('onlineList').textContent='Lista obecnych jest niedostępna.'})
+  }
+  if((!chatOpen||!me)&&stopPeople){
+   stopPeople();stopPeople=null;people=[];lastBeat=0
+   $('onlineCount').textContent='—';$('onlineList').textContent='Zaloguj się, by zobaczyć obecnych.'
+  }
+ }
+ setInterval(()=>{if(stopPeople){heartbeat();drawPeople()}},15000)
+ document.addEventListener('visibilitychange',sync)
+ onPage2=sync;sync()
+ return function asDriver(nick){
+  me=nick;sync()
+  if(!nick)return
+  const myId=uid
+  publishFree=async(l,power)=>{
+   if(uid!==myId||auth.currentUser?.uid!==myId)return
+   const ref=bestRef(l.track,nick),ev=F.doc(stream)
+   const status={set textContent(v){$('saveStatus').textContent=v;if(active)$('saveRace').textContent=v}}
+   status.textContent='Zapisywanie okrążenia…'
+   try{
+    await F.runTransaction(db,async tx=>{
+     const prior=(await tx.get(ref)).data(),count=(prior?.count||0)+1
+     const isBest=!prior||l.ms<prior.ms
+     const stamp=F.serverTimestamp()
+     tx.set(ev,{nick,track:String(l.track),ms:l.ms,sectors:l.sectors.slice(),time:stamp,number:count})
+     tx.set(ref,{nick,ms:isBest?l.ms:prior.ms,power:isBest?power:prior.power,count,date:isBest?stamp:prior.date,last:ev.id,updated:stamp})
+    })
+    if(uid===myId)status.textContent='Zapisano • '+tracks[l.track][0]+' • '+displayLap(l.ms)
+   }catch(e){console.error(e);if(uid===myId)status.textContent='Nie zapisano w rankingu. Sprawdź połączenie i reguły Firestore. '+(e.code||'')}
+  }
+ }
+}
+
 function showPage(k){
+ page2=k
+ $('presence').hidden=k!=='chat'
+ if(k==='rankingPage')resultsMode='global'
+ placeBoard()
  for(let key of Object.keys(navItems)){$(key).hidden=key!==k;$('tab'+key).className=key===k?'on':''}
- if(k==='rankingPage'&&!$('ranking').disabled)$('ranking').click()
+ if(k==='chat')requestAnimationFrame(()=>{$('messages').scrollTop=$('messages').scrollHeight})
  if(k==='history')paintArchiveFilters()
 }
 function mount(){
@@ -471,42 +670,46 @@ function record(s,t){saveLap(s,t);if(eventRun?.phase==="R")return;
  let ms=Math.round(t),reward=0
  let l={sectors:s.times.map(Math.round),custom:s.custom,track,ms,date:Date.now(),setup:s.setup,reward};points+=reward;historyRows.unshift(l);historyRows.length=Math.min(500,historyRows.length)
  try{localStorage.setItem('sektor2D-'+uid,JSON.stringify({rows:historyRows,points}))}catch{}
- if(cloudSave)cloudSave(l)
+ if(cloudSave&&s.rankOwner===uid)cloudSave(l)
+ if(!eventRun&&!l.custom&&publishFree&&s.rankOwner===uid)publishFree(l,s.rankPower)
 }
 tracks.forEach(([name],i)=>{
  let b=document.createElement('button'),c=canvas(300,188),m=c.getContext('2d')
  b.innerHTML='<em>'+String(i+1).padStart(2,'0')+'</em>　'+name;b.append(c);let info=document.createElement('small');info.id='pb'+i;b.append(info)
  m.translate(25,0);m.scale(.041,.041);path(m,curve(i),140,'#dfe9ef');m.fillStyle='#52eac3';m.fillRect(604,2100,284,160)
- b.onclick=()=>{selected=i;dashboard();window.scrollTo(0,0)}
+ b.onclick=()=>{selectTrack2(i)}
  b.launch=async(surface=null)=>{
  if(active||(!surface&&busy)||opening)return
  opening=true
  try{
   surface??=await fixedSurface(i)
   build(i);pix=surface
-  $('trackName').textContent=name;$('hub').hidden=true;$('race').hidden=false;reset();active=true;prev=performance.now();window.scrollTo(0,0);requestAnimationFrame(frame)
+  $('trackName').textContent=name;$('hub').hidden=true;$('race').hidden=false;reset();active=true;onPage2();prev=performance.now();window.scrollTo(0,0);requestAnimationFrame(frame)
  }catch(e){alert('Nie udało się otworzyć toru: '+e.message);throw e}
  finally{opening=false;schedule()}
 }
  $('cards').append(b)
 })
-$('back').onclick=()=>{if(eventRun?.phase==='R'&&!eventRun.done&&!confirm('Wyjście kończy jedyną próbę. Wyjść?'))return;eventRun=null;lockRace(false);$('leagueInfo').textContent='';active=false;loadWeek();keys={};$('race').hidden=true;$('hub').hidden=false;refresh();window.scrollTo(0,0)}
-mount();readLocal()
+$('back').onclick=()=>{if(eventRun?.phase==='R'&&!eventRun.done&&!confirm('Wyjście kończy jedyną próbę. Wyjść?'))return;eventRun=null;lockRace(false);$('leagueInfo').textContent='';active=false;onPage2();loadWeek();keys={};$('race').hidden=true;$('hub').hidden=false;refresh();window.scrollTo(0,0)}
+mount();readLocal();initFree()
 
 $('join').onclick=enterWeek;$('liveLap').onchange=()=>{let n=$('liveLap').value;if(weekData)paintLive();$('liveLap').value=n}
 $('ranking').onclick=loadWeek;schedule();setInterval(()=>{if(!active&&!document.hidden){schedule();loadWeek()}},30000)
 </script><script type=module>if(location.protocol==='https:'||location.hostname==='localhost'){
-const notice=t=>$('error').textContent=t
+const notice=t=>{$('error').textContent=t;if(page2==='chat')$('chatError').textContent=t}
 const action=f=>async e=>{e?.preventDefault?.();notice('');try{await f()}catch(err){notice('Nie udało się wykonać operacji • '+(err.code||err.message))}}
 await action(async()=>{
  const cfg=await (await fetch('./konto/konfiguracja.json')).json()
  const [app,A,F]=await Promise.all(['app','auth','firestore'].map(n=>import('https://www.gstatic.com/firebasejs/10.14.1/firebase-'+n+'.js')))
  const project=app.initializeApp(cfg),auth=A.getAuth(project),db=F.getFirestore(project)
  auth.languageCode='pl'
+ const asDriver=connectFree(F,db,auth)
+ if(!preseason){
  const fn=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js')
  const call=fn.httpsCallable(fn.getFunctions(project,'europe-west1'),'s17week')
  api=async d=>(await call(d)).data
  await loadWeek()
+ }
  const profile=id=>F.doc(db,'zawodnicy',id),chat=F.collection(db,'s17chat'),login=()=>[$('email').value.trim(),$('pass').value]
  $('google').onclick=action(()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()))
  $('enter').onclick=action(()=>A.signInWithEmailAndPassword(auth,...login()))
@@ -518,7 +721,7 @@ await action(async()=>{
  let batch=F.writeBatch(db);batch.set(profile(id),{nick});batch.set(F.doc(db,'pseudonimy',nick),{uid:id});await batch.commit();location.reload()})
  let off=()=>{},version=0
  A.onAuthStateChanged(auth,action(async()=>{
- wallet=null;$('balance').textContent='Do ligi potrzebujesz konta.';schedule();let user=auth.currentUser,token=++version;off();cloudSave=null;uid='guest';readLocal();$('pass').value=''
+ wallet=null;$('balance').textContent='Do ligi potrzebujesz konta.';schedule();let user=auth.currentUser,token=++version;off();publishFree=null;asDriver('');$('saveStatus').textContent='Zaloguj się, by zapisywać wyniki.';$('message').value='';cloudSave=null;uid='guest';readLocal();$('pass').value=''
  $('messages').textContent='Zaloguj się i wybierz pseudonim.';$('older').hidden=$('claim').hidden=$('post').disabled=$('message').disabled=true
  $('logout').hidden=!user;$('login').hidden=!!user;$('status').textContent=user?'Łączenie…':'Zaloguj się do padoku.'
  if(!user)return
@@ -529,7 +732,8 @@ await action(async()=>{
  driver=nick;uid=user.uid;readLocal();$('status').textContent='Kierowca • '+nick
  const id=uid,laps=F.collection(db,'s17drivers',id,'laps')
  cloudSave=l=>F.addDoc(laps,l).catch(()=>notice('Historia dostępna lokalnie.'))
- api({op:'wallet'}).then(a=>{if(token!==version)return;wallet=a;$('balance').textContent='Saldo ligowe • '+cash(a.cash);schedule();dashboard()}).catch(()=>notice('Brak połączenia z ligą.'))
+ asDriver(nick);$('saveStatus').textContent='Zapis globalny aktywny • '+nick
+ if(api)api({op:'wallet'}).then(a=>{if(token!==version)return;wallet=a;$('balance').textContent='Saldo ligowe • '+cash(a.cash);schedule();dashboard()}).catch(()=>notice('Brak połączenia z ligą.'))
  $('post').disabled=$('message').disabled=false
  $('send').onsubmit=action(async()=>{let body=$('message').value.trim();if(!body)return
  await F.addDoc(chat,{nick,body,time:F.serverTimestamp()});$('message').value=''})
@@ -547,7 +751,7 @@ await action(async()=>{
  const rows=[...chatHistory.values()].sort((a,b)=>(a.time?.toMillis()??Infinity)-(b.time?.toMillis()??Infinity)|| (a.id<b.id?-1:a.id>b.id?1:0))
  const content=document.createDocumentFragment()
  for(const d of rows){const div=document.createElement('div')
- div.textContent=(d.time?.toDate().toLocaleString('pl')||'…')+' · '+d.nick+'　'+d.body;content.append(div)}
+ chatLine(div,d);content.append(div)}
  box.replaceChildren(content)
  if(!rows.length)box.textContent='Nie ma jeszcze wiadomości.'
  $('older').hidden=snap.size<count&&!snap.metadata.fromCache
