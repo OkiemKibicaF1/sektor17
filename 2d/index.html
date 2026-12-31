@@ -90,7 +90,25 @@
 #hub #topRows td:nth-child(3){font-family:monospace;font-size:14px}
 @media(max-width:670px){#hub #tabs{flex-wrap:wrap}#hub #tabs button{padding:10px 8px;font-size:11px}#hub #circuit{margin-left:0}#hub #topRows td,#hub #topRows th{font-size:12px}}
 </style>
-<div id="hub">
+<style>
+#hub #messages strong{color:#161b22}#hub #onlineList{color:#161b22}
+#hub .compactScores,#race .compactScores{list-style:decimal;margin:4px 0 8px;padding-left:22px;font-size:12px;line-height:1.55}
+.compactScores li{padding:3px 0;border-bottom:1px solid #8793a42b}.compactScores li span{display:inline-block;max-width:70%;overflow-wrap:anywhere}.compactScores li strong{float:right;font-variant-numeric:tabular-nums}
+.compactSectors>div{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:4px;align-items:center;font-size:12px;padding:4px 0;border-bottom:1px solid #8793a42b}.compactSectors span{overflow-wrap:anywhere}
+#hub .compactSectors .time,#hub .compactScores .time{font-size:12px}
+#hub #cards{display:flex;flex-direction:column;gap:10px}
+#hub .trackEntry{display:grid;grid-template-columns:minmax(100px,1fr) minmax(160px,1.35fr) minmax(135px,1fr);gap:12px;align-items:start;padding:12px;border:1px solid #c5c9d0;border-radius:5px;background:#f8f9fa}
+#hub .trackEntry h4{margin:0 0 5px;color:#303945;font-size:12px}#hub .trackEntry canvas{max-width:160px;margin:auto}#hub .trackEntry .go{background:#147e41;color:white;text-align:center;margin-top:8px}#hub .trackEntry small{display:block}#hub .trackEntry details{grid-column:1/-1;color:#303945}#hub .trackEntry details summary{font-weight:bold;cursor:pointer}#hub .trackEntry details .scroll{max-height:420px}
+#hub .trackEntry .compactSectors small{display:inline}#hub .trackEntry .compactSectors strong{font-size:12px}
+#hub .muted{color:#59616a;font-size:12px;margin:6px 0}
+#race #raceBoard{min-width:0;background:#151c24;border-radius:12px;padding:12px;color:#d9e2ed;align-self:start;overflow-wrap:anywhere}
+#race #raceBoard .compactScores li strong{color:#7ee6ad}#race #raceBoard .compactScores li:first-child strong,#race #raceBoard .compactSectors strong{color:#e095ff}
+#race #raceBoard h3{margin-top:12px}#race #raceBoard small{line-height:1.5}#race #raceBoard .muted{color:#a7b6c3}
+#race article{grid-template-areas:'stage garage' 'scores garage'}#race #stage{grid-area:stage}#race article>aside{grid-area:garage}#race #raceBoard{grid-area:scores}
+@media(min-width:1300px){#race{max-width:1440px}#race article{grid-template-columns:190px minmax(0,1fr) 276px;grid-template-areas:'scores stage garage'}}
+@media(max-width:780px){#race article{grid-template-columns:1fr;grid-template-areas:'stage' 'garage' 'scores'}#hub .trackEntry{grid-template-columns:1fr 1fr}#hub .trackEntry>div:first-child{grid-column:1/-1}}
+@media(max-width:440px){#hub .trackEntry{grid-template-columns:1fr}#hub .trackEntry>div:first-child{grid-column:auto}}
+</style><div id="hub">
 <div class="bar"><div class="wrap row"><span>SEKTOR 17　 /　 MISTRZOSTWA 2D</span><span id="who">Trening lokalny</span></div></div>
 <div class="nav"><nav id="tabs" class="wrap"></nav></div>
 <div class="wrap">
@@ -104,28 +122,28 @@
 <path d="M494 106l94-5-7 19h-57" fill="url(#paint)"/><use href="#tyre" x="125" y="86"/><use href="#tyre" transform="translate(472 91)scale(.9)"/><text x="225" y="104" fill="white" font-size="24" font-weight="900" font-style="italic">17</text></svg></div>
 <div class="summary">
 <section><h3 id="current">Aktualny tor</h3><canvas width="310" height="186" id="mapview"></canvas><button class="go" id="play">Jazda swobodna</button></section>
-<section><h3>Twoje rekordy</h3><div id="records"></div></section>
+<section><h3>Liderzy • Valtora</h3><div id="featuredLaps">Ładowanie wyników…</div><h4 style="margin:8px 0 2px">Rekordy sektorów</h4><div id="featuredSectors">—</div></section>
 <section><h3>Statystyki treningu</h3><div id="stats"></div></section>
 <section><h3>Finanse zespołu</h3><small>Plan testowy</small><strong class="big" id="cash"></strong><small id="spent"></small><p><button onclick="showPage('garage')">Rozwijaj bolid →</button></p></section>
 </div>
 <div class="news" id="preBar"><strong>Testy przedsezonowe　 /　 01 · Valtora</strong>　 <button onclick="selectTrack2(0);showPage('home')">Wyniki Valtory</button>　 <button onclick="showPage('circuits')">Wszystkie tory →</button></div>
 <div class="news" id="seasonBar" hidden><strong id="weektitle"></strong>　 /　 Trening pon. 20:30 – pt. 19:55　 •　 Kwalifikacje pt. 20:00 – niedz. 19:30　 •　 Wyścig niedz. 20:00 – pon. 20:00</div>
-<section hidden id="seasonJoin"><div class="row"><div><b id="balance">Liga wymaga połączenia z serwerem.</b><br><small>Ustaw części w zakładce Bolid. Przy starcie rozliczamy zmiany • zwrot 100% w treningu, 70% w kwalifikacjach i wyścigu.</small></div><button id="join" disabled>Sesja ligowa</button></div></section><div class="body"><div class="side"><section id="presence" hidden><h3>Na czacie　 /　 <span id="onlineCount">—</span></h3><div id="onlineList">Zaloguj się, by zobaczyć obecnych.</div><small>Aktywni w ostatnich 2 min 15 s</small></section>
+<section hidden id="seasonJoin"><div class="row"><div><b id="balance">Liga wymaga połączenia z serwerem.</b><br><small>Ustaw części w zakładce Bolid. Przy starcie rozliczamy zmiany • zwrot 100% w treningu, 70% w kwalifikacjach i wyścigu.</small></div><button id="join" disabled>Sesja ligowa</button></div></section><div class="body"><div class="side"><section id="presence" hidden><h3>Na czacie　 /　 <span id="onlineCount">—</span></h3><div id="onlineList">Zaloguj się, by zobaczyć obecnych.</div><small>Aktywni w grze w ostatnich 2 min 15 s</small></section>
 <section><h3>Twój prywatny profil</h3><div id="profile"></div></section>
-<section><h3>Sponsor główny</h3><div id="contract"></div><p><button onclick="showPage('sponsors')">Sponsorzy</button></p></section>
+<section><h3>Twoje rekordy • Valtora</h3><div id="records"></div></section><section><h3>Sponsor główny</h3><div id="contract"></div><p><button onclick="showPage('sponsors')">Sponsorzy</button></p></section>
 </div>
 <div id="pages">
-<div id="circuits"><section><h3>Tory　 /　 Jazda swobodna</h3><div id="cards"></div><button class="go" id="trackGo">Jedź</button></section><div id="trackSlot"></div></div>
+<div id="circuits"><section><h3>Tory　 /　 Jazda swobodna</h3><div id="cards"></div></section></div>
 <div id="home"><div id="homeSlot"><section id="globalPanel"><h3>Najlepsze okrążenia　 /　 Globalne TOP 50</h3>
-<div class="scorebar"><strong id="globalCaption"></strong><select id="circuit" aria-label="Wybierz tor do rankingu"></select></div>
+<div class="scorebar"><strong>01 · Valtora</strong><small>Tor przedsezonowy</small></div>
 <div class="scroll" id="topRows">Wyniki online są dostępne po otwarciu strony z hostingu.</div>
 <small class="smnote">Moc w skali 1–10 z rekordowego przejazdu • ustawienia części są prywatne</small><small id="saveStatus" role="status">Zaloguj się i wybierz pseudonim, żeby zapisywać wyniki.</small></section></div><section><h3>Ostatnie 15 okrążeń　 /　 Tylko Ty</h3><div id="recent" class="scroll"></div></section></div>
 <section id="garage"><h3>Bolid　 /　 Rozwój części</h3><div id="partslist" class="scroll"></div><p id="costnote"></p><button id="usecar" class="go">Testuj bolid w jeździe swobodnej</button><p><small>Podczas treningu odzyskujesz 100% ceny obniżonego poziomu. Swobodne testy w garażu na torze nie obciążają budżetu.</small></p></section>
 <section id="money"><h3>Finanse　 /　 Raport operacji</h3><div id="ledger" class="scroll"></div></section>
 <section id="help"><h3>Pomoc kierowcy</h3>
-<h4>Od czego zacząć?</h4><p>Wybierz tor w zakładce Tory, a następnie Jazda swobodna. Testuj ustawienia części, opony i pogodę bez wydawania środków. Pierwsze przekroczenie mety rozpoczyna pomiar; dalsze pełne okrążenia mają trzy sektory. Jazda swobodna nie wpływa na klasyfikację ligową.</p>
+<h4>Od czego zacząć?</h4><p>Na stronie Start uruchom jazdę na Valtorze. Pozostałe trasy uruchomisz przyciskiem Graj w zakładce Tory. Testuj ustawienia części, opony i pogodę bez wydawania środków. Pierwsze przekroczenie mety rozpoczyna pomiar; dalsze pełne okrążenia mają trzy sektory. Jazda swobodna nie wpływa na klasyfikację ligową.</p>
 <h4>Sterowanie i tor</h4><p>Strzałka w górę to gaz, w dół hamulec lub cofanie, lewo i prawo to skręt. Spacja to hamulec ręczny. W jeździe swobodnej P wstrzymuje, R restartuje sesję, M przełącza mapę. Skrzynia działa automatycznie. Nie ma paliwa, DRS ani KERS.</p><p>Trawa spowalnia bolid, ale sam wyjazd na nią nie unieważnia okrążenia. Niewidzialne bandy ograniczają skróty. Należy przejechać bramki pomiarowe we właściwej kolejności. Kolizje uszkadzają bolid i zużywają opony. Do boksu wjeżdżaj wyznaczonym wjazdem. Zatrzymaj samochód na turkusowym polu, aby naprawić bolid i wymienić opony, a następnie wyjedź aleją.</p>
-<h4>Globalne TOP 50 i LIVE</h4><p>Po zalogowaniu i wyborze pseudonimu każde pełne okrążenie jazdy swobodnej trafia do LIVE i powiększa licznik na danym torze. Ręcznie wpisane parametry testowe wykluczają publikację. Suwakami części możesz sterować dowolnie. Zastosuj zmiany przed startem. Moc to zaokrąglona średnia poziomów ośmiu części w chwili ustanowienia rekordu. Wyświetlamy datę rekordu, a w LIVE godzinę zapisu i sektory. Wymagane jest połączenie z siecią. Wyniki sprzed aktualizacji pozostają prywatne.</p><p>W czasie testów wyróżniamy Valtorę. W zakładce Tory możesz jeździć na wszystkich 12 trasach. Czat rozpoznaje pełne adresy https:// i http://.</p><h4>Tydzień ligowy po uruchomieniu mistrzostw</h4><ul><li>Trening: poniedziałek 20:30 – piątek 19:55, dowolna liczba okrążeń i pełny zwrot kosztów obniżenia części.</li><li>Kwalifikacje: piątek 20:00 – niedziela 19:30, dowolna liczba okrążeń, zwrot 70% kosztów obniżenia części.</li><li>Wyścig: niedziela 20:00 – poniedziałek 20:00, jedna próba, 20 okrążeń i obowiązkowy pit stop. Pierwszy w kwalifikacjach startuje bez opóźnienia, kolejni co 2,5 s, maksymalnie 27,5 s. Wyjście z wyścigu kończy próbę.</li></ul><p>Pod czatem od niedzieli 20:01 udostępniane są kolejne okrążenia wyścigu; później pojawiają się także przejazdy ukończone po tej godzinie. Ustawienia są prywatne, trening i kwalifikacje publiczne. Historia sezonów zapełnia się po zakończeniu pełnego sezonu 12 rund.</p>
+<h4>Globalne TOP 50 i LIVE</h4><p>Po zalogowaniu i wyborze pseudonimu każde pełne okrążenie jazdy swobodnej trafia do LIVE i powiększa licznik na danym torze. Suwakami części możesz sterować dowolnie. Zastosuj zmiany przed startem. Moc to zaokrąglona średnia poziomów ośmiu części w chwili ustanowienia rekordu. Wyświetlamy datę rekordu, a w LIVE godzinę zapisu i sektory. Wymagane jest połączenie z siecią. Wyniki sprzed aktualizacji pozostają prywatne.</p><p>W czasie testów wyróżniamy Valtorę. W zakładce Tory możesz jeździć na wszystkich 12 trasach. Czat rozpoznaje pełne adresy https:// i http://.</p><h4>Pomiar sektorów</h4><p>Fioletowy: lepiej od globalnego rekordu; zielony: lepiej od osobistego rekordu; czerwony: wolniej; szary: remis. Rekordy sektorów są zatwierdzane po ukończeniu pełnego poprawnego okrążenia. Do pierwszego uruchomienia nowego pomiaru można uzupełnić wyniki z dotychczasowych publicznych okrążeń.</p><button id="importSectors" disabled>Uzupełnij sektory z historii</button><p id="importStatus" role="status"><small>Operacja jednorazowa po aktualizacji. Nie kasuje danych i wymaga zalogowania. Odczytuje publiczne okrążenia, co zużywa limit Firestore.</small></p><h4>Tydzień ligowy po uruchomieniu mistrzostw</h4><ul><li>Trening: poniedziałek 20:30 – piątek 19:55, dowolna liczba okrążeń i pełny zwrot kosztów obniżenia części.</li><li>Kwalifikacje: piątek 20:00 – niedziela 19:30, dowolna liczba okrążeń, zwrot 70% kosztów obniżenia części.</li><li>Wyścig: niedziela 20:00 – poniedziałek 20:00, jedna próba, 20 okrążeń i obowiązkowy pit stop. Pierwszy w kwalifikacjach startuje bez opóźnienia, kolejni co 2,5 s, maksymalnie 27,5 s. Wyjście z wyścigu kończy próbę.</li></ul><p>Pod czatem od niedzieli 20:01 udostępniane są kolejne okrążenia wyścigu; później pojawiają się także przejazdy ukończone po tej godzinie. Ustawienia są prywatne, trening i kwalifikacje publiczne. Historia sezonów zapełnia się po zakończeniu pełnego sezonu 12 rund.</p>
 <h4>Konto i budżet</h4><p>Zaloguj się przez Google lub zweryfikowany e-mail i wybierz pseudonim. Plan części jest prywatny w przeglądarce, a ligowe saldo i zakupione części są zapisywane na serwerze po rozpoczęciu sesji. Budżet startowy wynosi 33 000 000. Poziomy części i Twoje ostatnie 15 okrążeń nie są częścią publicznych wyników. Sponsorzy pozostają nieaktywni.</p><p>Do zatwierdzania wyników ligowych potrzebny jest działający serwer ligi. System weryfikuje zapis sterowania, przebieg symulacji i kolejność bramek. Nie gwarantuje wykrycia każdej formy oszustwa.</p></section>
 <section id="account"><h3>Konto kierowcy</h3><div id="status">Trening lokalny • Konto i czat dostępne po wdrożeniu online.</div>
 <div hidden id="login"><button id="google">Google</button> lub <input id="email" placeholder="E-mail" type="email"><input id="pass" type="password" placeholder="Hasło"><button id="enter">Zaloguj</button><button id="register">Załóż konto</button><button id="recover">Przypomnij hasło</button></div>
@@ -134,9 +152,9 @@
 <section id="history"><h3>Historia sezonów</h3><div class="row"><label>Sezon <select id="archiveSeason" disabled><option>Brak zakończonych sezonów</option></select></label><label>Tor <select id="archiveTrack" disabled></select></label><label>Sesja <select id="archivePhase" disabled><option value="T">Trening</option><option value="Q">Kwalifikacje</option><option value="R">Wyścig</option></select></label><button id="archiveLoad" disabled>Pokaż</button></div><div class="scroll" id="archiveRows"><p>Nie ma jeszcze zakończonych sezonów.</p></div></section>
 <section id="sponsors"><h3>Sponsorzy</h3><p>Brak aktywnych kontraktów.</p></section></div></div></div></div>
 <main id="race" hidden><header><b>SEKTOR <em>17</em>　 /　 <span id="trackName"></span></b><button id="back">Wróć do padoku</button><div><button id=pause>Pauza · P</button> <button id=full>Pełny ekran</button></div></header>
-<article><section id=stage><canvas width=900 height=700 id=screen></canvas><div id=notice></div></section>
-<aside><h3>GARAŻ　 /　 TEST 2D</h3><div id="leagueInfo"></div><small id="saveRace" role="status"></small><hr><div id=parts></div><hr><label class=row>Opony<select id=tire></select></label><label class=row>Pogoda<select id=weather></select></label><details><summary>Parametry testowe • opcjonalne</summary><label class=row>Użyj wpisanych danych<input type=checkbox id=manual></label><div id=custom></div><small>Puste pola korzystają z domyślnych parametrów. Poziom ekipy domyślnie wynosi 5.</small></details><p class=row id=perf></p><button class=go id=apply>Zastosuj i wróć na start</button>
-<hr><h3>OSTATNIE OKRĄŻENIA</h3><div id=hist>Brak czasów</div><hr><small>↑ gaz　 ↓ hamulec / wsteczny<br>← → skręt　 Spacja ręczny<br>R restart　 P pauza　 M mapa</small></aside></article><footer>* Prędkość umowna ×10. Trening • Czas rusza po naciśnięciu gazu. W boksach zatrzymaj bolid na turkusowym polu. Zmiana ustawień rozpoczyna nową sesję.</footer></main>
+<article><div id="raceBoard"><h3>NAJLEPSZE OKRĄŻENIA</h3><div id="raceLaps">—</div><h3>REKORDY SEKTORÓW</h3><div id="raceSectorLeaders">—</div><hr><small>Fioletowy · rekord toru<br>Zielony · rekord osobisty<br>Czerwony · wolniej<br>Szary · remis<br>Rekord zatwierdza pełne okrążenie.</small></div><section id=stage><canvas width=900 height=700 id=screen></canvas><div id=notice></div></section>
+<aside><h3>GARAŻ　 /　 TEST 2D</h3><div id="leagueInfo"></div><small id="saveRace" role="status"></small><hr><div id=parts></div><hr><label class=row>Opony<select id=tire></select></label><label class=row>Pogoda<select id=weather></select></label><div hidden aria-hidden="true"><input type="checkbox" id="manual" disabled><div id="custom"></div><p id="perf"></p></div><button class=go id=apply>Zastosuj i wróć na start</button>
+<hr><h3>OSTATNIE OKRĄŻENIA</h3><div id=hist>Brak czasów</div><hr><small>↑ gaz　 ↓ hamulec / wsteczny<br>← → skręt　 Spacja ręczny<br>R restart　 P pauza　 M mapa</small></aside></article></main>
 <script>function week(now=Date.now()){
  let z=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Warsaw',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'}).formatToParts(new Date(now)).map(p=>[p.type,+p.value]))
  let elapsed=(Date.UTC(z.year,z.month-1,z.day,z.hour,z.minute,z.second)-Date.UTC(2026,11,28))/1000
@@ -229,7 +247,7 @@ function setup(){
 }
 function preview(){
  entries.forEach((_,i)=>$('o'+i).textContent=$('u'+i).value)
- let c=setup();$('perf').innerHTML='<small>V max '+c.v.toFixed(1)+'　 ACC '+c.acc.toFixed(3)+'　 Ręczny '+c.br.toFixed(3)+'</small>'
+ $('perf').textContent=''
 }
 for(let id of [...entries.map((_,i)=>'u'+i),'weather','tire','manual',...labels.map((_,i)=>'m'+i)])$(id).oninput=preview
 let keys={},state,cfg,paused=false,map=true,accum=0,prev=0,ready=false
@@ -239,6 +257,8 @@ function reset(){
  state={x:746,y:2370,a:Math.PI*2.5,next:1,custom:!!$("manual").checked,setup:entries.slice(0,3).map((_,i)=>$("u"+i).value).join("/"),v:0,dx:0,dy:0,hot:5,rubber:100,health:100,steer:.08,clock:0,started:false,lap:0,start:0,split:0,sector:0,best:Infinity,pb:[],records:[Infinity,Infinity,Infinity],colors:[],times:[],list:[],msg:'',until:0}
  state.rankPower=Math.round(entries.reduce((sum,_,i)=>sum+Number($('u'+i).value),0)/entries.length)
  state.rankOwner=uid
+ state.records=personalRefs(track);state.worldRecords=sectorRefs(track);state.worldReady=sectorBoards[track]!==null
+ const mine=lapBoards[track]?.find(r=>r.nick===driver);state.best=Math.min(best(track),mine?.ms??Infinity)
  $('saveRace').textContent=eventRun?'':state.custom?'Parametry testowe • bez rankingu':publishFree?'Jazda swobodna • TOP 50':'Jazda lokalna • bez rankingu'
  $('hist').textContent='Brak czasów';$('pause').textContent='Pauza · P'
 }
@@ -259,7 +279,8 @@ addEventListener('blur',()=>{keys={};if(!eventRun&&active&&state.started&&!pause
 function fmt(t){t=Math.round(t);return !isFinite(t)?'–:––.–––':Math.floor(t/60000)+':'+(t/1000%60).toFixed(3).padStart(6,'0')}
 function split(s,i){
  let t=s.clock-s.split;s.times[i]=t;s.split=s.clock;s.sector=i+1
- s.colors[i]=t<s.records[i]?'#e095ff':t<s.pb[i]?'#52eac3':'#ff716c';s.records[i]=Math.min(t,s.records[i])
+ const ms=Math.round(t),pb=s.records[i],world=s.worldRecords[i]
+ s.colors[i]=s.crossed&&s.worldReady&&!s.custom&&s.rankOwner===uid&&uid!=='guest'&&publishFree&&ms<world?'#e095ff':ms<pb?'#52eac3':ms===pb?'#98a5b4':'#ff716c'
 }
 function tick(s,k,c){
  if(!s.started){if(!(k.ArrowUp||k.ArrowDown))return;s.started=true}
@@ -353,7 +374,7 @@ function render(s,alpha){
  box(702,16,182,112)
  ;[['BOLID',s.health],['OPONY',s.rubber],['TEMP.',s.hot*10]].forEach(([name,n],i)=>{let y=39+i*33;txt(name,715,y,12);txt(Math.round(n)+'%',870,y,13,'white','right');g.fillStyle='#344153';g.fillRect(715,y+7,155,5);g.fillStyle=n<30?'#ff6655':i===2?'#ffc653':'#52eac3';g.fillRect(715,y+7,1.55*Math.max(0,Math.min(n,100)),5)})
  if(map){box(716,139,168,132);g.drawImage(mini,722,145);g.fillStyle='#ff5944';g.beginPath();g.arc(722+(x+O)*.026,145+(y+J)*120/4600,4,0,7);g.fill()}
- box(16,614,239,70);txt(Math.round(Math.abs(s.v)*10),30,650,31);txt('KM/H*',105,649,12,'#b7c8d6');txt(s.pit?'SERWIS':s.v<0?'R':s.grass?'POZA TOREM':'',239,647,12,'#ffb35c','right')
+ box(16,614,239,70);txt(Math.round(Math.abs(s.v)*10),30,650,31);txt('KM/H',105,649,12,'#b7c8d6');txt(s.pit?'SERWIS':s.v<0?'R':s.grass?'POZA TOREM':'',239,647,12,'#ffb35c','right')
  g.fillStyle='#35404e';g.fillRect(30,662,210,6);g.fillStyle=Math.abs(s.v)>=cfg.v*.96?'#ff433e':'#52eac3';g.fillRect(30,662,210*Math.min(1,Math.abs(s.v)/cfg.v),6)
  for(let i=0;i<3;i++){let X=270+i*208;box(X,614,198,70);txt('S'+(i+1),X+13,641,14,'#adc0d3');txt(fmt(s.times[i]),X+185,642,19,s.colors[i]||'#98a5b4','right');txt('Najlepszy   '+fmt(s.records[i]),X+13,668,13,'#b4c0ce')}
  $('notice').textContent=paused?'Pauza  •  P, aby wrócić':!s.started?'↑  Rusz z miejsca':s.pit?'Serwis  •  '+Math.round(s.health)+'% / '+Math.round(s.rubber)+'%':s.clock<s.until?s.msg:''
@@ -428,7 +449,7 @@ function charge(){
  },0)
 }
 function lockRace(on){
- for(let id of ['apply','pause','tire','weather','manual',...entries.map((_,i)=>'u'+i)])$(id).disabled=on
+ for(let id of ['apply','pause','tire','weather',...entries.map((_,i)=>'u'+i)])$(id).disabled=on
 }
 async function enterWeek(){
  if(preseason||!wallet||!weekData||busy||active||opening)return
@@ -472,26 +493,20 @@ function raceInfo(){
 let selected=0,ownerId=null,teamState,driver='Gość'
 const cash=n=>n.toLocaleString('pl-PL').replaceAll('\u00a0',' '),prices=[0,0,300000,450000,650000,900000,1200000,1550000,1950000,2400000,2900000]
 const navItems={home:'Start',circuits:'Tory',garage:'Bolid',money:'Finanse',rankingPage:'Wyniki',history:'Historia',sponsors:'Sponsorzy',chat:'Czat',account:'Konto',help:'Pomoc'}
-const preseason=true
-let page2='home',onPage2=()=>{},publishFree=null,resultsMode='global'
-function displayLap(ms){return ms<60000?(ms/1000).toFixed(3):fmt(ms)}
+const preseason=true, featuredTrack=0
+let page2='home',onPage2=()=>{},publishFree=null,resultsMode='global',loadRaceScores=i=>paintRaceScores(i),loadDirectory=()=>{},loadFullBoard=()=>{},importSectors=null
+const lapBoards=Array(12).fill(null), sectorBoards=Array(12).fill(null), mySectorBoards=Array(12).fill(null)
+function displayLap(ms){return Number.isFinite(ms)?ms<60000?(ms/1000).toFixed(3):fmt(ms):'—'}
 function trackLabel(i){return String(i+1).padStart(2,'0')+' · '+tracks[i][0]}
 function dateText(t,short=false){
  const d=t?.toDate?.()
  return d?short?d.toLocaleTimeString('pl-PL'):d.toLocaleString('pl-PL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'…'
 }
-function selectTrack2(i){
- selected=i
- $('circuit').value=String(i)
- dashboard()
- $('trackGo').textContent='Jedź • '+tracks[i][0]
- $('globalCaption').textContent='Jazda swobodna • wszystkie sezony'
- onPage2()
-}
+function selectTrack2(i){selected=featuredTrack;dashboard();onPage2()}
 function placeBoard(){
- const dest=page2==='rankingPage'?'resultSlot':page2==='chat'?'chatSlot':page2==='circuits'?'trackSlot':'homeSlot'
+ const dest=page2==='rankingPage'?'resultSlot':page2==='chat'?'chatSlot':'homeSlot'
  $(dest).append($('globalPanel'))
- $('globalPanel').hidden=page2==='rankingPage'&&resultsMode==='league'
+ $('globalPanel').hidden=page2==='rankingPage'&&resultsMode==='league'||page2==='circuits'
  $('leagueTab').hidden=resultsMode!=='league'
  $('gMode').setAttribute('aria-pressed',String(resultsMode==='global'))
  $('lMode').setAttribute('aria-pressed',String(resultsMode==='league'))
@@ -504,6 +519,23 @@ function globalRows(rows){
  '<span class="'+(j?'fast':'time')+'">'+displayLap(r.ms)+'</span>',
  j?'+'+((r.ms-rows[0].ms)/1000).toFixed(3):'—',r.count,
  '<span class="power" title="'+r.power+'/10">'+meter(r.power)+'<small>'+r.power+'/10</small></span>',dateText(r.date)]))
+}
+function compactLaps(rows,n){
+ if(!rows)return '<p class="muted">Ładowanie wyników…</p>'
+ return rows.length?'<ol class="compactScores">'+rows.slice(0,n).map((r,i)=>'<li><span>'+r.nick+'</span><strong class="'+(i?'fast':'time')+'">'+displayLap(r.ms)+'</strong></li>').join('')+'</ol>':'<p class="muted">Brak czasów</p>'
+}
+function compactSectors(rows){return '<div class="compactSectors">'+[0,1,2].map(i=>{let r=rows?.[i];return '<div><small>S'+(i+1)+'</small><span>'+(r?.nick||'—')+'</span><strong class="time">'+displayLap(r?.['s'+(i+1)])+'</strong></div>'}).join('')+'</div>'}
+function paintScores(i){
+ const laps=lapBoards[i],sectors=sectorBoards[i]
+ if(i===featuredTrack){$('featuredLaps').innerHTML=compactLaps(laps,3);$('featuredSectors').innerHTML=compactSectors(sectors);if(laps)$('topRows').innerHTML=globalRows(laps)}
+ if($('dirLap'+i)){$('dirLap'+i).innerHTML=compactLaps(laps,5);$('dirSector'+i).innerHTML=compactSectors(sectors)}
+ if(active&&track===i)paintRaceScores(i)
+}
+function sectorRefs(i){return [0,1,2].map(j=>sectorBoards[i]?.[j]?.['s'+(j+1)]??Infinity)}
+function personalRefs(i){return [0,1,2].map(j=>Math.min(mySectorBoards[i]?.['s'+(j+1)]??Infinity,...historyRows.filter(l=>l.track===i&&!l.custom&&Number.isFinite(l.sectors?.[j])&&l.sectors[j]>0).map(l=>l.sectors[j])))}
+function paintRaceScores(i){
+ $('raceLaps').innerHTML=compactLaps(lapBoards[i],5);$('raceSectorLeaders').innerHTML=compactSectors(sectorBoards[i]);
+ if(state&&state.rankOwner===uid){state.worldRecords=sectorRefs(i);state.worldReady=sectorBoards[i]!==null;const own=personalRefs(i);state.records=state.records.map((v,j)=>Math.min(v,own[j]));const mine=lapBoards[i]?.find(r=>r.nick===driver);if(mine)state.best=Math.min(state.best,mine.ms)}
 }
 function liveRows(rows){
  return rows.length?table(['Godzina','Kierowca','Tor','Okr.','Czas','S1','S2','S3'],rows.map(r=>[
@@ -527,9 +559,6 @@ function chatLine(div,d){
  }
 }
 function initFree(){
- $('circuit').innerHTML=tracks.map((_,i)=>'<option value="'+i+'">'+trackLabel(i)+'</option>').join('')
- $('circuit').onchange=()=>selectTrack2(+$('circuit').value)
- $('trackGo').onclick=()=>$('play').click()
  $('gMode').onclick=()=>{resultsMode='global';placeBoard()}
  $('lMode').onclick=()=>{resultsMode='league';placeBoard();loadWeek()}
  for(const symbol of ['🏁','🏎️','🔥','👏','😂','❤️','👍','😎','😅','😮','💪','🏆']){
@@ -537,87 +566,114 @@ function initFree(){
   b.onclick=()=>{const el=$('message');if(el.disabled||el.value.length+symbol.length>350)return;el.setRangeText(symbol,el.selectionStart,el.selectionEnd,'end');el.focus()}
   $('emojis').append(b)
  }
+ $('importSectors').onclick=()=>importSectors?.()
  selectTrack2(0)
 }
 function connectFree(F,db,auth){
  const bestRef=(id,n)=>F.doc(db,'s17Global',String(id),'best',n)
+ const sectorCol=id=>F.collection(db,'s17SectorBest',String(id),'drivers')
+ const sectorRef=(id,n)=>F.doc(sectorCol(id),n)
  const stream=F.collection(db,'s17LiveLaps')
- let watching=-1,stopRank=()=>{},stopLive=null,stopPeople=null,people=[],me='',lastBeat=0
+ let stopRank=null,watching=-1,stopLive=null,stopPeople=null,people=[],me='',lastBeat=0,sectorEpoch=0,dirEpoch=0,importing=false
+ const snapshots=new Map()
  function drawPeople(){
   const names=people.filter(p=>Date.now()-p.at<135000).map(p=>p.nick).sort()
   $('onlineCount').textContent=String(names.length)
   $('onlineList').textContent=names.join('   •   ')||'Brak aktywnych kierowców'
  }
  function heartbeat(){
-  if(!me||page2!=='chat'||active||document.hidden||Date.now()-lastBeat<55000)return
+  if(!me||document.hidden||Date.now()-lastBeat<55000)return
   lastBeat=Date.now()
-  F.setDoc(F.doc(db,'s17ChatOnline',me),{seen:F.serverTimestamp()}).catch(()=>{$('onlineList').textContent='Nie udało się potwierdzić obecności.'})
+  F.setDoc(F.doc(db,'s17ChatOnline',me),{seen:F.serverTimestamp()}).catch(()=>{lastBeat=0;$('onlineList').textContent='Nie udało się potwierdzić obecności.'})
+ }
+ async function fetchSectors(i){
+  const lists=await Promise.all([1,2,3].map(n=>F.getDocs(F.query(sectorCol(i),F.orderBy('s'+n),F.limit(1)))))
+  sectorBoards[i]=lists.map(s=>s.docs[0]?.data()||null);paintScores(i)
+ }
+ async function fetchLaps(i,n){const q=F.query(F.collection(db,'s17Global',String(i),'best'),F.orderBy('ms'),F.limit(n));const snap=await F.getDocs(q);const rows=snap.docs.map(x=>x.data());if(n===50||i!==featuredTrack||lapBoards[i]===null){lapBoards[i]=rows;paintScores(i)}}
+ async function fetchMine(i){const who=me;if(!who)return;const snap=await F.getDoc(sectorRef(i,who));if(me===who){mySectorBoards[i]=snap.data()||null;paintScores(i)}}
+ loadRaceScores=i=>{paintRaceScores(i);fetchMine(i).catch(()=>{})}
+ loadFullBoard=async i=>{const el=$('fullRows'+i);el.textContent='Ładowanie…';try{await fetchLaps(i,50);el.innerHTML=globalRows(lapBoards[i]||[])}catch{el.textContent='Nie udało się pobrać wyników.'}}
+ loadDirectory=()=>{const epoch=++dirEpoch; (async()=>{for(let i=0;i<12;i++){if(epoch!==dirEpoch||page2!=='circuits'||active)return;await Promise.allSettled([fetchLaps(i,5),fetchSectors(i)])}})()}
+ function watchFeatured(target){
+  if(target===watching)return
+  if(stopRank){stopRank();stopRank=null};sectorEpoch++;snapshots.clear();watching=target
+  if(target<0)return
+  const epoch=sectorEpoch,q=F.query(F.collection(db,'s17Global',String(target),'best'),F.orderBy('ms'),F.limit(target===featuredTrack?50:5))
+  stopRank=F.onSnapshot(q,snap=>{if(epoch!==sectorEpoch)return;lapBoards[target]=snap.docs.map(x=>x.data());paintScores(target)},()=>{if(target===featuredTrack)$('topRows').textContent='Brak dostępu do TOP 50. Sprawdź reguły Firestore.'})
+  for(let n=1;n<=3;n++){
+   const off=F.onSnapshot(F.query(sectorCol(target),F.orderBy('s'+n),F.limit(1)),snap=>{if(epoch!==sectorEpoch)return;snapshots.set(n,snap.docs[0]?.data()||null);if(snapshots.size===3){sectorBoards[target]=[1,2,3].map(k=>snapshots.get(k));paintScores(target)}},()=>{if(target===featuredTrack)$('featuredSectors').textContent='Nie udało się pobrać sektorów.'})
+   const old=stopRank;stopRank=()=>{old();off()}
+  }
  }
  function sync(){
   const chatOpen=page2==='chat'&&!active&&!document.hidden
-  const target=!document.hidden&&!active&&(['home','circuits','chat'].includes(page2)||page2==='rankingPage'&&resultsMode==='global')?selected:-1
-  if(target!==watching){
-   stopRank();watching=target
-   if(target>=0){
-    $('topRows').textContent='Ładowanie wyników…'
-    const q=F.query(F.collection(db,'s17Global',String(target),'best'),F.orderBy('ms'),F.limit(50))
-    stopRank=F.onSnapshot(q,snap=>{
-     if(target!==watching)return
-     const rows=snap.docs.map(x=>x.data())
-     $('topRows').innerHTML=globalRows(rows)
-    },()=>{$('topRows').textContent='Brak dostępu do TOP 50. Sprawdź reguły Firestore.'})
-   }
-  }
+  watchFeatured(document.hidden?-1:active?track:featuredTrack)
+  heartbeat()
   if(chatOpen&&!stopLive){
-   stopLive=F.onSnapshot(F.query(stream,F.orderBy('time','desc'),F.limit(15)),snap=>{
-    $('timing').innerHTML=liveRows(snap.docs.map(x=>x.data()))
-   },()=>{$('timing').textContent='Nie udało się pobrać wyników LIVE.'})
+   stopLive=F.onSnapshot(F.query(stream,F.orderBy('time','desc'),F.limit(15)),snap=>{$('timing').innerHTML=liveRows(snap.docs.map(x=>x.data()))},()=>{$('timing').textContent='Nie udało się pobrać wyników LIVE.'})
    requestAnimationFrame(()=>{$('messages').scrollTop=$('messages').scrollHeight})
   }
   if(!chatOpen&&stopLive){stopLive();stopLive=null}
   if(chatOpen&&me&&!stopPeople){
-   heartbeat()
-   stopPeople=F.onSnapshot(F.query(F.collection(db,'s17ChatOnline'),F.orderBy('seen','desc'),F.limit(200)),snap=>{
-    people=snap.docs.map(x=>({nick:x.id,at:x.data().seen?.toMillis()??Date.now()}));drawPeople()
-   },()=>{$('onlineList').textContent='Lista obecnych jest niedostępna.'})
+   stopPeople=F.onSnapshot(F.query(F.collection(db,'s17ChatOnline'),F.orderBy('seen','desc'),F.limit(200)),snap=>{people=snap.docs.map(x=>({nick:x.id,at:x.data().seen?.toMillis()??Date.now()}));drawPeople()},()=>{$('onlineList').textContent='Lista obecnych jest niedostępna.'})
   }
-  if((!chatOpen||!me)&&stopPeople){
-   stopPeople();stopPeople=null;people=[];lastBeat=0
-   $('onlineCount').textContent='—';$('onlineList').textContent='Zaloguj się, by zobaczyć obecnych.'
-  }
+  if((!chatOpen||!me)&&stopPeople){stopPeople();stopPeople=null;people=[];$('onlineCount').textContent='—';$('onlineList').textContent='Zaloguj się, by zobaczyć obecnych.'}
  }
- setInterval(()=>{if(stopPeople){heartbeat();drawPeople()}},15000)
+ setInterval(()=>{heartbeat();if(stopPeople)drawPeople()},15000)
  document.addEventListener('visibilitychange',sync)
- onPage2=sync;sync()
+ onPage2=sync;sync();if(page2==='circuits')loadDirectory()
+ function mergeSector(prior,nick,values,ids){
+  const d=prior?{...prior}:{nick};let changed=!prior
+  for(let j=1;j<=3;j++)if(!prior||values[j-1]<prior['s'+j]){d['s'+j]=values[j-1];d['l'+j]=ids[j-1];changed=true}
+  return changed?d:null
+ }
+ importSectors=async()=>{
+  if(importing||!me)return
+  if(!confirm('Uzupełnić rekordy sektorów z dotychczasowych publicznych okrążeń? Operacja niczego nie usuwa, ale wykonuje odczyty Firestore. Wystarczy uruchomić ją raz po aktualizacji.'))return
+  importing=true;const el=$('importSectors'),status=$('importStatus');el.disabled=true;const who=me
+  try{
+   let cursor=null,total=0;const groups=new Map()
+   for(;;){
+    if(me!==who)throw Error('Zmieniono konto')
+    const args=[F.orderBy(F.documentId()),F.limit(15)];if(cursor)args.push(F.startAfter(cursor));const snap=await F.getDocs(F.query(stream,...args));
+    for(const doc of snap.docs){const l=doc.data();if(!Array.isArray(l.sectors)||l.sectors.length!==3||!l.sectors.every(x=>Number.isInteger(x)&&x>0)||!/^([0-9]|1[01])$/.test(l.track)||!(/^[A-Z0-9_]{3,20}$/).test(l.nick))continue;const key=l.track+'/'+l.nick,prev=groups.get(key),d=mergeSector(prev,l.nick,l.sectors,[doc.id,doc.id,doc.id]);if(d)groups.set(key,d)}
+    total+=snap.size;status.textContent='Odczytano '+total+' okrążeń…';if(snap.size<15)break;cursor=snap.docs.at(-1)
+   }
+   let done=0;for(const [key,d] of groups){if(me!==who)throw Error('Zmieniono konto');const [i,n]=key.split('/'),ref=sectorRef(i,n);await F.runTransaction(db,async tx=>{const prev=(await tx.get(ref)).data(),next=mergeSector(prev,n,[d.s1,d.s2,d.s3],[d.l1,d.l2,d.l3]);if(next)tx.set(ref,next)});status.textContent='Uzupełnianie '+(++done)+' / '+groups.size}
+   status.textContent='Gotowe • '+total+' publicznych okrążeń, '+groups.size+' zestawów sektorów. Istniejące rekordy i czat zachowane.';await fetchSectors(featuredTrack)
+  }catch(e){status.textContent='Przerwano: '+(e.code||e.message)+'. Można bezpiecznie ponowić.'}finally{importing=false;el.disabled=!me}
+ }
  return function asDriver(nick){
-  me=nick;sync()
+  me=nick;lastBeat=0;mySectorBoards.fill(null);$('importSectors').disabled=!me;sync()
   if(!nick)return
   const myId=uid
   publishFree=async(l,power)=>{
    if(uid!==myId||auth.currentUser?.uid!==myId)return
-   const ref=bestRef(l.track,nick),ev=F.doc(stream)
+   const ref=bestRef(l.track,nick),ev=F.doc(stream),sr=sectorRef(l.track,nick)
    const status={set textContent(v){$('saveStatus').textContent=v;if(active)$('saveRace').textContent=v}}
    status.textContent='Zapisywanie okrążenia…'
    try{
-    await F.runTransaction(db,async tx=>{
-     const prior=(await tx.get(ref)).data(),count=(prior?.count||0)+1
-     const isBest=!prior||l.ms<prior.ms
-     const stamp=F.serverTimestamp()
+    const saved=await F.runTransaction(db,async tx=>{
+     const prior=(await tx.get(ref)).data(),oldSector=(await tx.get(sr)).data(),count=(prior?.count||0)+1
+     const isBest=!prior||l.ms<prior.ms,stamp=F.serverTimestamp()
+     const next=mergeSector(oldSector,nick,l.sectors,[ev.id,ev.id,ev.id])
      tx.set(ev,{nick,track:String(l.track),ms:l.ms,sectors:l.sectors.slice(),time:stamp,number:count})
      tx.set(ref,{nick,ms:isBest?l.ms:prior.ms,power:isBest?power:prior.power,count,date:isBest?stamp:prior.date,last:ev.id,updated:stamp})
+     if(next)tx.set(sr,next);return next||oldSector
     })
-    if(uid===myId)status.textContent='Zapisano • '+tracks[l.track][0]+' • '+displayLap(l.ms)
+    if(uid===myId){mySectorBoards[l.track]=saved;status.textContent='Zapisano • '+tracks[l.track][0]+' • '+displayLap(l.ms);if(active&&track===l.track)paintRaceScores(l.track)}
    }catch(e){console.error(e);if(uid===myId)status.textContent='Nie zapisano w rankingu. Sprawdź połączenie i reguły Firestore. '+(e.code||'')}
   }
  }
 }
-
 function showPage(k){
  page2=k
  $('presence').hidden=k!=='chat'
  if(k==='rankingPage')resultsMode='global'
  placeBoard()
  for(let key of Object.keys(navItems)){$(key).hidden=key!==k;$('tab'+key).className=key===k?'on':''}
+ if(k==='circuits')loadDirectory()
  if(k==='chat')requestAnimationFrame(()=>{$('messages').scrollTop=$('messages').scrollHeight})
  if(k==='history')paintArchiveFilters()
 }
@@ -643,8 +699,8 @@ function dashboard(){
  if(ownerId!==uid){ownerId=uid;teamState=null;try{teamState=JSON.parse(localStorage.getItem('s17-team-'+uid))}catch{}
  teamState??={parts:Array(8).fill(1),log:[]}}
  let m=$('mapview').getContext('2d');m.clearRect(0,0,310,186);m.save();m.translate(30,0);m.scale(.04,.04);path(m,curve(selected),146,'#141821');m.fillStyle='#ed1733';m.fillRect(580,2075,330,160);m.restore()
- $('current').textContent='Runda '+(selected+1)+'　 /　 '+tracks[selected][0]
- Array.from($('cards').children).forEach((b,i)=>b.className=i===selected?'chosen':'')
+ $('current').textContent='Tor przedsezonowy　 /　 '+tracks[featuredTrack][0]
+ 
  let rows=historyRows.filter(l=>l.track===selected),sectors=[0,1,2].map(i=>Math.min(Infinity,...rows.map(l=>l.sectors?.[i]??Infinity)))
  $('records').innerHTML=[best(selected),...sectors].map((v,i)=>pair(i?'Sektor '+i:'Okrążenie','<span class="time">'+fmt(v)+'</span>')).join('')
  $('stats').innerHTML=pair('Okrążenia toru',rows.length)+pair('W historii',historyRows.length)+pair('Zaliczone tory',new Set(historyRows.map(l=>l.track)).size+' / 12')
@@ -666,7 +722,7 @@ function best(i){return Math.min(Infinity,...historyRows.filter(l=>l.track===i).
 function refresh(){dashboard();
  tracks.forEach((v,i)=>$('pb'+i).textContent='Rekord　'+fmt(best(i)))
 }
-function record(s,t){saveLap(s,t);if(eventRun?.phase==="R")return;
+function record(s,t){s.records=s.records.map((v,i)=>Math.min(v,Math.round(s.times[i])));saveLap(s,t);if(eventRun?.phase==="R")return;
  let ms=Math.round(t),reward=0
  let l={sectors:s.times.map(Math.round),custom:s.custom,track,ms,date:Date.now(),setup:s.setup,reward};points+=reward;historyRows.unshift(l);historyRows.length=Math.min(500,historyRows.length)
  try{localStorage.setItem('sektor2D-'+uid,JSON.stringify({rows:historyRows,points}))}catch{}
@@ -674,23 +730,25 @@ function record(s,t){saveLap(s,t);if(eventRun?.phase==="R")return;
  if(!eventRun&&!l.custom&&publishFree&&s.rankOwner===uid)publishFree(l,s.rankPower)
 }
 tracks.forEach(([name],i)=>{
- let b=document.createElement('button'),c=canvas(300,188),m=c.getContext('2d')
- b.innerHTML='<em>'+String(i+1).padStart(2,'0')+'</em>　'+name;b.append(c);let info=document.createElement('small');info.id='pb'+i;b.append(info)
+ let b=document.createElement('div'),c=canvas(300,188),m=c.getContext('2d');b.className='trackEntry'
+ const left=document.createElement('div');left.innerHTML='<h4>'+trackLabel(i)+'</h4>';left.append(c);let info=document.createElement('small');info.id='pb'+i;left.append(info)
+ const go=document.createElement('button');go.className='go';go.textContent='Graj';go.onclick=()=>b.launch().catch(()=>{});left.append(go);b.append(left)
+ for(const [title,id] of [['TOP 5 · okrążenia','dirLap'+i],['Rekordy S1 / S2 / S3','dirSector'+i]]){const col=document.createElement('div');col.innerHTML='<h4>'+title+'</h4><div id="'+id+'">—</div>';b.append(col)}
+ const more=document.createElement('details');more.innerHTML='<summary>Pełny TOP 50</summary><div class="scroll" id="fullRows'+i+'">—</div>';more.ontoggle=()=>{if(more.open)loadFullBoard(i)};b.append(more)
  m.translate(25,0);m.scale(.041,.041);path(m,curve(i),140,'#dfe9ef');m.fillStyle='#52eac3';m.fillRect(604,2100,284,160)
- b.onclick=()=>{selectTrack2(i)}
  b.launch=async(surface=null)=>{
  if(active||(!surface&&busy)||opening)return
  opening=true
  try{
   surface??=await fixedSurface(i)
   build(i);pix=surface
-  $('trackName').textContent=name;$('hub').hidden=true;$('race').hidden=false;reset();active=true;onPage2();prev=performance.now();window.scrollTo(0,0);requestAnimationFrame(frame)
+  $('trackName').textContent=name;$('hub').hidden=true;$('race').hidden=false;reset();active=true;onPage2();loadRaceScores(i);prev=performance.now();window.scrollTo(0,0);requestAnimationFrame(frame)
  }catch(e){alert('Nie udało się otworzyć toru: '+e.message);throw e}
  finally{opening=false;schedule()}
 }
  $('cards').append(b)
 })
-$('back').onclick=()=>{if(eventRun?.phase==='R'&&!eventRun.done&&!confirm('Wyjście kończy jedyną próbę. Wyjść?'))return;eventRun=null;lockRace(false);$('leagueInfo').textContent='';active=false;onPage2();loadWeek();keys={};$('race').hidden=true;$('hub').hidden=false;refresh();window.scrollTo(0,0)}
+$('back').onclick=()=>{if(eventRun?.phase==='R'&&!eventRun.done&&!confirm('Wyjście kończy jedyną próbę. Wyjść?'))return;eventRun=null;lockRace(false);$('leagueInfo').textContent='';active=false;onPage2();loadWeek();keys={};$('race').hidden=true;$('hub').hidden=false;refresh();if(page2==='circuits')loadDirectory();window.scrollTo(0,0)}
 mount();readLocal();initFree()
 
 $('join').onclick=enterWeek;$('liveLap').onchange=()=>{let n=$('liveLap').value;if(weekData)paintLive();$('liveLap').value=n}
@@ -766,7 +824,7 @@ await action(async()=>{
  listen()
  let past=await F.getDocs(F.query(laps,F.orderBy('date','desc'),F.limit(500)))
  if(token!==version)return
- historyRows=[...new Map([...historyRows,...past.docs.map(d=>d.data())].map(l=>[l.date,l])).values()].sort((a,b)=>b.date-a.date).slice(0,500);refresh()
+ historyRows=[...new Map([...historyRows,...past.docs.map(d=>d.data())].map(l=>[l.date,l])).values()].sort((a,b)=>b.date-a.date).slice(0,500);refresh();if(active&&state.rankOwner===uid)paintRaceScores(track)
  }))
 })()
 }
